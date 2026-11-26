@@ -44,8 +44,20 @@
                                 <td class="px-2 py-1 text-center border border-default w-[70px] {{ $warna }} text-black">
                                     {{ $kat->nama_kategori ?? '-' }}
                                 </td>
-                                <td class="px-2 py-1 text-center border border-default w-[70px]">
-                                    {{ $item -> stok }}
+                                @php
+                                    $idUom = (int) ($item->id_uom ?? ($item->uom->id ?? 0));
+                                    $pakaiDesimal = in_array($idUom, [2, 6, 7, 10], true);
+                                    $nilai = $item->stok;
+                                @endphp
+
+                                <td class="px-2 py-1 text-center border border-default w-[50px]">
+                                    @if ($nilai === null)
+                                        -
+                                    @elseif ($pakaiDesimal)
+                                        {{ rtrim(rtrim(number_format((float) $nilai, 2, '.', ''), '0'), '.') }}
+                                    @else
+                                        {{ number_format((float) $nilai, 0, '.', ',') }}
+                                    @endif
                                 </td>
                                 <td class="px-2 py-1 text-center border border-default w-[50px]">
                                     {{ optional($uom->firstWhere('id', $item->id_uom))->nama_uom }}

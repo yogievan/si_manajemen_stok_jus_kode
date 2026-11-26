@@ -27,7 +27,6 @@ class menuSeeder extends Seeder
             ['nama_menu' => 'Jus Wortel Besar', 'id_kategori' => 1],
             ['nama_menu' => 'Jus Nanas Besar', 'id_kategori' => 1],
             ['nama_menu' => 'Jus Markisa Besar', 'id_kategori' => 1],
-            ['nama_menu' => 'Es Jeruk', 'id_kategori' => 1],
 
             // --- KATEGORI 2: Jus Kecil ---
             ['nama_menu' => 'Korean Banana', 'id_kategori' => 2],
@@ -44,16 +43,10 @@ class menuSeeder extends Seeder
             ['nama_menu' => 'Jus Wortel Kecil', 'id_kategori' => 2],
             ['nama_menu' => 'Jus Nanas Kecil', 'id_kategori' => 2],
             ['nama_menu' => 'Jus Markisa Kecil', 'id_kategori' => 2],
-            ['nama_menu' => 'Es Jeruk Nipis', 'id_kategori' => 2],
-            ['nama_menu' => 'Es Alpukat Kotjok', 'id_kategori' => 2],
-            ['nama_menu' => 'Es Naga Kotjok', 'id_kategori' => 2],
-            ['nama_menu' => 'Milk Shake Stroberi', 'id_kategori' => 2],
-            ['nama_menu' => 'Milki Shake Coklat', 'id_kategori' => 2],
 
             // --- KATEGORI 3: Makanan ---
             ['nama_menu' => 'Pisang Coklat Goreng', 'id_kategori' => 3],
             ['nama_menu' => 'Cireng Goreng', 'id_kategori' => 3],
-            ['nama_menu' => 'Stik Keju Goreng', 'id_kategori' => 3],
             ['nama_menu' => 'Egg Roll Goreng', 'id_kategori' => 3],
             ['nama_menu' => 'Fish Roll Goreng', 'id_kategori' => 3],
             ['nama_menu' => 'Mini Wonton', 'id_kategori' => 3],
@@ -95,34 +88,44 @@ class menuSeeder extends Seeder
             ['nama_menu' => 'Jus Anti Kanker', 'id_kategori' => 6],
             ['nama_menu' => 'Jus Diabetes', 'id_kategori' => 6],
 
-            // --- KATEGORI 7: Add-Ons ---
-            ['nama_menu' => 'Alpukat', 'id_kategori' => 7],
-            ['nama_menu' => 'Mangga', 'id_kategori' => 7],
-            ['nama_menu' => 'Black Berry', 'id_kategori' => 7],
-            ['nama_menu' => 'Stroberi', 'id_kategori' => 7],
-            ['nama_menu' => 'Melon', 'id_kategori' => 7],
-            ['nama_menu' => 'Naga', 'id_kategori' => 7],
-            ['nama_menu' => 'Sirsak', 'id_kategori' => 7],
-            ['nama_menu' => 'Jambu', 'id_kategori' => 7],
-            ['nama_menu' => 'Pisang', 'id_kategori' => 7],
-            ['nama_menu' => 'Wortel', 'id_kategori' => 7],
-            ['nama_menu' => 'Tomat', 'id_kategori' => 7],
-            ['nama_menu' => 'Nanas', 'id_kategori' => 7],
-            ['nama_menu' => 'Markisa', 'id_kategori' => 7],
+            // --- KATEGORI 7: Es ---
+            ['nama_menu' => 'Es Jeruk', 'id_kategori' => 7],
+            ['nama_menu' => 'Es Jeruk Nipis', 'id_kategori' => 7],
+            ['nama_menu' => 'Es Alpukat Kotjok', 'id_kategori' => 7],
+            ['nama_menu' => 'Es Naga Kotjok', 'id_kategori' => 7],
 
-            ['nama_menu' => 'Madu', 'id_kategori' => 7],
-            ['nama_menu' => 'Stevia', 'id_kategori' => 7],
-            ['nama_menu' => 'Es Krim', 'id_kategori' => 7],
-            ['nama_menu' => 'SKM Putih Jus Besar', 'id_kategori' => 7],
-            ['nama_menu' => 'SKM Coklat Jus Besar', 'id_kategori' => 7],
-            ['nama_menu' => 'SKM Putih Jus Kecil', 'id_kategori' => 7],
-            ['nama_menu' => 'SKM Coklat Jus Kecil', 'id_kategori' => 7],
-            ['nama_menu' => 'Chia Pudding', 'id_kategori' => 7],
+            // --- KATEGORI 8: Milk Shake ---
+            ['nama_menu' => 'Milk Shake Stroberi', 'id_kategori' => 8],
+            ['nama_menu' => 'Milki Shake Coklat', 'id_kategori' => 8],
 
-            ['nama_menu' => 'Telur', 'id_kategori' => 7],
-            ['nama_menu' => 'Kornet', 'id_kategori' => 7],
-            ['nama_menu' => 'Coklat', 'id_kategori' => 7],
-            ['nama_menu' => 'Keju', 'id_kategori' => 7],
+            // --- KATEGORI 9: Add-Ons ---
+            ['nama_menu' => 'Alpukat', 'id_kategori' => 9],
+            ['nama_menu' => 'Mangga', 'id_kategori' => 9],
+            ['nama_menu' => 'Black Berry', 'id_kategori' => 9],
+            ['nama_menu' => 'Stroberi', 'id_kategori' => 9],
+            ['nama_menu' => 'Melon', 'id_kategori' => 9],
+            ['nama_menu' => 'Naga', 'id_kategori' => 9],
+            ['nama_menu' => 'Sirsak', 'id_kategori' => 9],
+            ['nama_menu' => 'Jambu', 'id_kategori' => 9],
+            ['nama_menu' => 'Pisang', 'id_kategori' => 9],
+            ['nama_menu' => 'Wortel', 'id_kategori' => 9],
+            ['nama_menu' => 'Tomat', 'id_kategori' => 9],
+            ['nama_menu' => 'Nanas', 'id_kategori' => 9],
+            ['nama_menu' => 'Markisa', 'id_kategori' => 9],
+
+            ['nama_menu' => 'Madu', 'id_kategori' => 9],
+            ['nama_menu' => 'Stevia', 'id_kategori' => 9],
+            ['nama_menu' => 'Es Krim', 'id_kategori' => 9],
+            ['nama_menu' => 'SKM Putih Jus Besar', 'id_kategori' => 9],
+            ['nama_menu' => 'SKM Coklat Jus Besar', 'id_kategori' => 9],
+            ['nama_menu' => 'SKM Putih Jus Kecil', 'id_kategori' => 9],
+            ['nama_menu' => 'SKM Coklat Jus Kecil', 'id_kategori' => 9],
+            ['nama_menu' => 'Chia Pudding', 'id_kategori' => 9],
+
+            ['nama_menu' => 'Telur', 'id_kategori' => 9],
+            ['nama_menu' => 'Kornet', 'id_kategori' => 9],
+            ['nama_menu' => 'Coklat', 'id_kategori' => 9],
+            ['nama_menu' => 'Keju', 'id_kategori' => 9],
         ];
 
         DB::table('menu')->insert($menus);

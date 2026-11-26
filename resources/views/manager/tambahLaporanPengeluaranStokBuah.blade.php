@@ -5,6 +5,29 @@
 @endsection
 @section('name_page', 'Formulir Pengeluaran Stok Harian Buah')
 @section('content')
+@php
+    $buahFrozenList = [
+        'Mangga Frozen (Buah Utuh)',
+        'Sirsak (Buah Utuh)',
+        'Strawberry (Buah Utuh)',
+        'Blueberry (Buah Utuh)',
+        'Blackberry (Buah Utuh)',
+        'Markisa (Buah Utuh)',
+    ];
+
+    $collectionBuah = collect($inventoriBuah ?? []);
+
+    $buahUtuhList = $collectionBuah->filter(function ($item) {
+        return str_contains(strtolower($item->nama_barang ?? ''), 'buah utuh');
+    })->values();
+
+    $buahPrepList = $collectionBuah->filter(function ($item) {
+        return str_contains(strtolower($item->nama_barang ?? ''), 'buah prep');
+    })->values();
+
+    $maxRows = max($buahUtuhList->count(), $buahPrepList->count());
+@endphp
+
 <div>
     <div class="mb-6">
         <a href="{{ url()->previous() }}" class="group inline-flex items-center gap-2 text-gray-400 hover:text-red-600 transition">
@@ -17,12 +40,13 @@
 
     <form action="{{ route('manager.laporanStokPengeluaranHarianBuah.simpan', $laporanStokHarian->id) }}" method="POST">
         @csrf
-        <div class="text-[#565725] my-4">
-            <div class="pb-2 font-semibold"> Tanggal Pengeluaran Buah</div>
-            <div class="relative max-w-sm">
-                <input autocomplete="off" value="" id="date" name="tgl_keluar" type="text" placeholder="Pilih tanggal"  class="w-full border border-gray-300 rounded-lg px-3 py-2 pr-10 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500"
-                required>
 
+        <div class="text-[#565725] my-4">
+            <div class="pb-2 font-semibold">Tanggal Pengeluaran Buah</div>
+            <div class="relative max-w-sm">
+                <input autocomplete="off" value="{{ old('tgl_keluar') }}" id="date" name="tgl_keluar" type="text" placeholder="Pilih tanggal"
+                    class="w-full border border-gray-300 rounded-lg px-3 py-2 pr-10 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500"
+                    required>
                 <svg class="w-5 h-5 absolute right-3 top-2.5 text-gray-400"
                     fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -30,66 +54,91 @@
                 </svg>
             </div>
         </div>
+
         <table class="w-full border border-gray-300 text-sm">
             <thead class="text-white">
                 <tr>
-                    <th class="bg-[#565725] border p-2 w-max-[50px]">No</th>
-                    <th class="bg-[#565725] border p-2 w-[300px]">Nama Buah</th>
-                    <th class="bg-red-500 border p-2 w-[150px]">Buah Susut</th>
-                    <th class="bg-blue-700 border p-2 w-[150px]">Keluar <br>(Buah Utuh)</br></th>
-                    <th class="bg-blue-700 border p-2 w-[150px]">Buah tidak bisa digunakan</th>
-                    <th class="bg-yellow-500 border p-2 w-[150px]">Buah Prep</th>
-                    <th class="bg-yellow-500 border p-2 w-[150px]">Buah Prep Rusak</th>
+                    <th class="bg-[#565725] border p-2 w-[50px]">No</th>
+                    <th class="bg-[#565725] border p-2 w-[220px]">Nama Buah Utuh</th>
+                    <th class="bg-red-500 border p-2 w-[140px]">Buah Susut</th>
+                    <th class="bg-blue-700 border p-2 w-[140px]">Keluar<br>(Buah Utuh)</th>
+                    <th class="bg-blue-700 border p-2 w-[160px]">Buah Tidak Bisa Digunakan</th>
+                    <th class="bg-[#565725] border p-2 w-[220px]">Nama Buah Prep</th>
+                    <th class="bg-yellow-500 border p-2 w-[140px]">Hasil Prep</th>
+                    <th class="bg-yellow-500 border p-2 w-[140px]">Buah Prep Rusak</th>
                 </tr>
             </thead>
             <tbody>
-                @foreach ($inventoriBuah as $no => $buah)
+                @for ($i = 0; $i < $maxRows; $i++)
+                    @php
+                        $buahUtuh = $buahUtuhList->get($i);
+                        $buahPrep = $buahPrepList->get($i);
+
+                        $bgUtuh = ($buahUtuh && in_array($buahUtuh->nama_barang, $buahFrozenList, true))
+                            ? 'bg-blue-300'
+                            : 'bg-white';
+
+                        $namaDasarPrep = $buahPrep
+                            ? trim(str_ireplace('(Buah Prep)', '', $buahPrep->nama_barang))
+                            : '';
+
+                        $bgPrep = ($buahPrep && in_array($namaDasarPrep . ' (Buah Utuh)', $buahFrozenList, true))
+                            ? 'bg-blue-300'
+                            : 'bg-white';
+                    @endphp
                     <tr>
                         <td class="border border-gray-300 p-1.5 text-center bg-white w-[40px]">
-                            {{++$no}}
+                            {{ $i + 1 }}
                         </td>
-                        @php
-                            if (in_array($buah->nama_barang, [
-                                'Mangga Frozen (Buah Utuh)',
-                                'Sirsak (Buah Utuh)',
-                                'Strawberry (Buah Utuh)',
-                                'Blueberry (Buah Utuh)',
-                                'Blackberry (Buah Utuh)',
-                                'Markisa (Buah Utuh)'
-                            ])) {
-                                $bgClass = 'bg-blue-300';
-                            } else {
-                                $bgClass = 'bg-white';
-                            }
-                        @endphp
-
-                        <td class="border border-gray-300 {{ $bgClass }} p-1.5 w-[300px]">
-                            <input type="hidden" name="id_inventori[]" value="{{ $buah->id }}">
-                            {{ $buah->nama_barang }}
+                        <td class="border border-gray-300 {{ $bgUtuh }} p-1.5 w-[220px]">
+                            @if ($buahUtuh)
+                                <input type="hidden" name="utuh[{{ $i }}][id_inventori]" value="{{ $buahUtuh->id }}">
+                                {{ $buahUtuh->nama_barang }}
+                            @else
+                                -
+                            @endif
                         </td>
-                        <td class="border border-gray-300 p-1.5 bg-white w-[150px] text-center">
-                            <input type="number" step="any" name="buah_susut[]" class="w-full text-center">
+                        <td class="border border-gray-300 p-1.5 bg-white w-[140px] text-center">
+                            @if ($buahUtuh)
+                                <input type="number" step="any" name="utuh[{{ $i }}][buah_susut]" class="w-full text-center">
+                            @endif
                         </td>
-                        <td class="border border-gray-300 p-1.5 bg-white w-[150px] text-center">
-                            <input type="number" step="any" name="keluar_buah_utuh[]" class="w-full text-center">
+                        <td class="border border-gray-300 p-1.5 bg-white w-[140px] text-center">
+                            @if ($buahUtuh)
+                                <input type="number" step="any" name="utuh[{{ $i }}][keluar_buah_utuh]" class="w-full text-center">
+                            @endif
                         </td>
-                        <td class="border border-gray-300 p-1.5 bg-white w-[150px] text-center">
-                            <input type="number" step="any" name="buah_tidak_bisa_digunakan[]" class="w-full text-center">
+                        <td class="border border-gray-300 p-1.5 bg-white w-[160px] text-center">
+                            @if ($buahUtuh)
+                                <input type="number" step="any" name="utuh[{{ $i }}][buah_tidak_bisa_digunakan]" class="w-full text-center">
+                            @endif
                         </td>
-                        <td class="border border-gray-300 p-1.5 bg-white w-[150px] text-center">
-                            <input type="number" step="any" name="buah_prep[]" class="w-full text-center">
+                        <td class="border border-gray-300 {{ $bgPrep }} p-1.5 w-[220px]">
+                            @if ($buahPrep)
+                                <input type="hidden" name="prep[{{ $i }}][id_inventori]" value="{{ $buahPrep->id }}">
+                                {{ $buahPrep->nama_barang }}
+                            @else
+                                -
+                            @endif
                         </td>
-                        <td class="border border-gray-300 p-1.5 bg-white w-[150px] text-center">
-                            <input type="number" step="any" name="buah_prep_rusak[]" class="w-full text-center">
+                        <td class="border border-gray-300 p-1.5 bg-white w-[140px] text-center">
+                            @if ($buahPrep)
+                                <input type="number" step="any" name="prep[{{ $i }}][buah_prep]" class="w-full text-center">
+                            @endif
+                        </td>
+                        <td class="border border-gray-300 p-1.5 bg-white w-[140px] text-center">
+                            @if ($buahPrep)
+                                <input type="number" step="any" name="prep[{{ $i }}][buah_prep_rusak]" class="w-full text-center">
+                            @endif
                         </td>
                     </tr>
-                @endforeach
+                @endfor
             </tbody>
         </table>
 
         <div class="mt-10">
             <button type="submit" class="bg-green-600 hover:bg-green-800 text-white px-6 py-2 rounded">
-                Simpan Laporan Pengeluaran Bahan Baku
+                Simpan Laporan Pengeluaran Buah
             </button>
         </div>
     </form>

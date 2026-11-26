@@ -23,6 +23,9 @@
                             Stok
                         </th>
                         <th scope="col" class="px-2 py-1 font-semibold text-center w-[50px] border border-default">
+                            UOM
+                        </th>
+                        <th scope="col" class="px-2 py-1 font-semibold text-center w-[50px] border border-default">
                             Average Daily Usage
                         </th>
                         <th scope="col" class="px-2 py-1 font-semibold text-center w-[50px] border border-default">
@@ -30,9 +33,6 @@
                         </th>
                         <th scope="col" class="px-2 py-1 font-semibold text-center w-[50px] border border-default">
                             Reorder Point
-                        </th>
-                        <th scope="col" class="px-2 py-1 font-semibold text-center w-[50px] border border-default">
-                            UOM
                         </th>
                     </tr>
                 </thead>
@@ -53,8 +53,23 @@
                                 <td class="px-2 py-1 text-center border border-default w-[70px] {{ $warna }} text-black">
                                     {{ $kat->nama_kategori ?? '-' }}
                                 </td>
+                                @php
+                                    $idUom = (int) ($item->id_uom ?? ($item->uom->id ?? 0));
+                                    $pakaiDesimal = in_array($idUom, [2, 6, 7, 10], true);
+                                    $nilai = $item->stok;
+                                @endphp
+
                                 <td class="px-2 py-1 text-center border border-default w-[50px]">
-                                    {{ $item -> stok }}
+                                    @if ($nilai === null)
+                                        -
+                                    @elseif ($pakaiDesimal)
+                                        {{ rtrim(rtrim(number_format((float) $nilai, 2, '.', ''), '0'), '.') }}
+                                    @else
+                                        {{ number_format((float) $nilai, 0, '.', ',') }}
+                                    @endif
+                                </td>
+                                <td class="px-2 py-1 text-center border border-default w-[50px]">
+                                    {{ optional($uom->firstWhere('id', $item->id_uom))->nama_uom }}
                                 </td>
                                  <td class="px-2 py-1 text-center border border-default w-[50px]">
                                     {{ $item -> average_daily_usage }}
@@ -64,9 +79,6 @@
                                 </td>
                                  <td class="px-2 py-1 text-center border border-default w-[50px]">
                                     {{ $item -> reorder_point }}
-                                </td>
-                                <td class="px-2 py-1 text-center border border-default w-[50px]">
-                                    {{ optional($uom->firstWhere('id', $item->id_uom))->nama_uom }}
                                 </td>
                             </tr>
                         @endforeach

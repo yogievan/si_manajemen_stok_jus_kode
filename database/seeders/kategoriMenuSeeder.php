@@ -20,6 +20,8 @@ class kategoriMenuSeeder extends Seeder
             ['nama_kategori' => 'Yogurt Series'],
             ['nama_kategori' => 'Pro Jus'],
             ['nama_kategori' => 'Super Jus'],
+            ['nama_kategori' => 'Es'],
+            ['nama_kategori' => 'Milk Shake'],
             ['nama_kategori' => 'Add-Ons'],
         ];
 

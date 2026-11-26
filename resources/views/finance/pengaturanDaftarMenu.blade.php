@@ -5,6 +5,13 @@
 @endsection
 @section('name_page', 'Pengaturan Daftar Menu')
 @section('content')
+    @php
+        $inventoriList = collect($inventori ?? []);
+        $detailResepList = collect($detailResep ?? []);
+        $uomList = collect($uom ?? []);
+        $decimalUomIds = [2, 6, 7, 10];
+    @endphp
+
     <div>
         <div class="mb-4">
             <button class="bg-green-600 hover:bg-green-800 p-2 rounded-md text-white" data-modal-target="tambah_menu" data-modal-toggle="tambah_menu">
@@ -38,7 +45,7 @@
                             <select name="id_kategori" class="bg-white p-2 rounded outline-none w-full font-normal focus:ring-green-500 focus:border-green-500" required>
                                 <option value="" selected disabled>Pilih Kategori Menu</option>
                                 @foreach ($kategoriMenu as $item)
-                                    <option value="{{ $item -> id }}">{{ $item -> nama_kategori }}</option>
+                                    <option value="{{ $item->id }}">{{ $item->nama_kategori }}</option>
                                 @endforeach
                             </select>
                             <button type="submit">
@@ -97,18 +104,24 @@
 
                                         <div>
                                             @php
-                                                $inventoriList = collect($inventori ?? []);
-                                                $detailResepList = collect($detailResep ?? []);
-                                                $uomList = collect($uom ?? []);
-
                                                 $resepItem = $detailResepList
                                                     ->where('id_menu', $item->id)
-                                                    ->map(function ($resep) use ($inventoriList, $uomList) {
+                                                    ->map(function ($resep) use ($inventoriList, $uomList, $decimalUomIds) {
                                                         $idInventori = data_get($resep, 'id_inventori');
                                                         $bahan = $inventoriList->firstWhere('id', $idInventori);
 
-                                                        $satuan = null;
-                                                        if ($bahan) {
+                                                        $idUomEfektif = (int) (
+                                                            data_get($resep, 'id_uom')
+                                                            ?? data_get($bahan, 'id_uom')
+                                                            ?? data_get($bahan, 'uom.id')
+                                                            ?? 0
+                                                        );
+
+                                                        $satuan = $idUomEfektif > 0
+                                                            ? data_get($uomList->firstWhere('id', $idUomEfektif), 'nama_uom')
+                                                            : null;
+
+                                                        if (!$satuan && $bahan) {
                                                             $uomProp = data_get($bahan, 'uom');
                                                             if (is_object($uomProp) || is_array($uomProp)) {
                                                                 $satuan = data_get($uomProp, 'nama_uom') ?? data_get($uomProp, 'nama');
@@ -116,15 +129,27 @@
                                                                 $satuan = $uomProp;
                                                             }
 
-                                                            $satuan = $satuan
-                                                                ?? data_get($bahan, 'nama_uom')
-                                                                ?? data_get($uomList->firstWhere('id', data_get($bahan, 'id_uom')), 'nama_uom');
+                                                            $satuan = $satuan ?? data_get($bahan, 'nama_uom');
+                                                        }
+
+                                                        $rawQty = data_get($resep, 'qty', 0);
+                                                        $pakaiDesimal = in_array($idUomEfektif, $decimalUomIds, true);
+
+                                                        if ($rawQty === null || $rawQty === '') {
+                                                            $qtyFormatted = '-';
+                                                        } elseif ($pakaiDesimal) {
+                                                            $qtyFormatted = rtrim(rtrim(number_format((float) $rawQty, 4, '.', ''), '0'), '.');
+                                                            if ($qtyFormatted === '') {
+                                                                $qtyFormatted = '0';
+                                                            }
+                                                        } else {
+                                                            $qtyFormatted = number_format((float) $rawQty, 0, '.', ',');
                                                         }
 
                                                         return [
                                                             'nama_barang' => data_get($bahan, 'nama_barang', '-'),
-                                                            'qty' => data_get($resep, 'qty', 0),
-                                                            'uom' => $satuan ?? '',
+                                                            'qty' => $qtyFormatted,
+                                                            'uom' => $satuan ?: '-',
                                                         ];
                                                     })
                                                     ->values();
@@ -141,7 +166,7 @@
                                         </div>
                                         <div>
                                             <a href="{{ route('finance.pengaturanMenu.hapus', $item->id) }}" data-confirm-delete="true">
-                                                <button class="bg-red-600 hover:bg-red-800 p-2 rounded-md text-white " window="Hapus Bahan Baku">
+                                                <button class="bg-red-600 hover:bg-red-800 p-2 rounded-md text-white" window="Hapus Bahan Baku">
                                                     <i class="fas fa-trash text-[16px]"></i>
                                                 </button>
                                             </a>
@@ -218,7 +243,7 @@
             <div class="relative p-4 w-full max-w-[1000px] max-h-full">
                 <div class="relative bg-white rounded-lg shadow-sm">
                     <div class="flex items-center justify-between p-4 border-b rounded-t">
-                        <h3 class="text-xl font-semibold text-gray-900">
+                        <h3 id="detail-resep-title" class="text-xl font-semibold text-gray-900">
                             Detail Resep
                         </h3>
                         <button data-modal-hide="detail_resep_modal" type="button" class="text-red-400 bg-transparent hover:bg-red-200 hover:text-red-800 rounded-lg text-sm w-8 h-8 ms-auto inline-flex justify-center items-center">
@@ -267,56 +292,7 @@
                 }
             });
         });
-    });
 
-    function tambahBahan() {
-        const listBahan = document.getElementById('list-bahan');
-        if (!listBahan) return;
-
-        const barisBaru = document.createElement('div');
-        barisBaru.className = 'flex gap-2';
-        barisBaru.innerHTML = `
-            <div class="flex-auto">
-                <select name="id_inventori[]" class="select-bahan w-full text-sm p-2 border rounded focus:ring-green-500 focus:border-green-500" required>
-                    <option value="" selected disabled>Pilih Bahan Baku</option>
-                    @foreach ($inventori as $inv)
-                        <option value="{{ $inv->id }}" data-stok="{{ $inv->stok }}">
-                            {{ $inv->nama_barang }}
-                        </option>
-                    @endforeach
-                </select>
-            </div>
-            <div>
-                <input type="number" step="any" name="qty[]" class="h-[38px] box-border w-full text-sm px-3 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500" placeholder="Jumlah" required>
-            </div>
-            <div>
-                <button type="button" class="bg-red-500 text-white px-3 py-1 rounded" onclick="hapusItem(this)">
-                    <i class="fas fa-trash"></i>
-                </button>
-            </div>
-        `;
-
-        listBahan.appendChild(barisBaru);
-        initSelect2(barisBaru.querySelector('.select-bahan'));
-    }
-    function hapusItem(button) {
-        const listBahan = document.getElementById('list-bahan');
-        const row = button.closest('.flex');
-        if (!row || !listBahan) return;
-
-        if (listBahan.children.length <= 1) {
-            alert('Minimal harus ada 1 baris bahan baku.');
-            return;
-        }
-
-        const select = $(row).find('.select-bahan');
-        if (select.hasClass('select2-hidden-accessible')) {
-            select.select2('destroy');
-        }
-        row.remove();
-    }
-
-    document.addEventListener('DOMContentLoaded', function () {
         document.querySelectorAll('.openDetailResepModal').forEach(function (btn) {
             btn.addEventListener('click', function () {
                 const titleEl = document.getElementById('detail-resep-title');
@@ -362,50 +338,98 @@
             });
         });
     });
+
+    function tambahBahan() {
+        const listBahan = document.getElementById('list-bahan');
+        if (!listBahan) return;
+
+        const barisBaru = document.createElement('div');
+        barisBaru.className = 'flex gap-2';
+        barisBaru.innerHTML = `
+            <div class="flex-auto">
+                <select name="id_inventori[]" class="select-bahan w-full text-sm p-2 border rounded focus:ring-green-500 focus:border-green-500" required>
+                    <option value="" selected disabled>Pilih Bahan Baku</option>
+                    @foreach ($inventori as $inv)
+                        <option value="{{ $inv->id }}" data-stok="{{ $inv->stok }}">
+                            {{ $inv->nama_barang }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+            <div>
+                <input type="number" step="any" name="qty[]" class="h-[38px] box-border w-full text-sm px-3 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500" placeholder="Jumlah" required>
+            </div>
+            <div>
+                <button type="button" class="bg-red-500 text-white px-3 py-1 rounded" onclick="hapusItem(this)">
+                    <i class="fas fa-trash"></i>
+                </button>
+            </div>
+        `;
+
+        listBahan.appendChild(barisBaru);
+        initSelect2(barisBaru.querySelector('.select-bahan'));
+    }
+
+    function hapusItem(button) {
+        const listBahan = document.getElementById('list-bahan');
+        const row = button.closest('.flex');
+        if (!row || !listBahan) return;
+
+        if (listBahan.children.length <= 1) {
+            alert('Minimal harus ada 1 baris bahan baku.');
+            return;
+        }
+
+        const select = $(row).find('.select-bahan');
+        if (select.hasClass('select2-hidden-accessible')) {
+            select.select2('destroy');
+        }
+        row.remove();
+    }
 </script>
 @endpush
 @push('styles')
 <style>
     .select2-container--default .select2-selection--single {
-    height: 38px !important;
-    min-height: 38px !important;
-    display: flex !important;
-    align-items: center !important;
-    padding: 0 0.75rem !important;
-    border: 1px solid #d1d5db !important;
-    border-radius: 0.25rem !important;
-    box-sizing: border-box !important;
-    position: relative !important;
-}
+        height: 38px !important;
+        min-height: 38px !important;
+        display: flex !important;
+        align-items: center !important;
+        padding: 0 0.75rem !important;
+        border: 1px solid #d1d5db !important;
+        border-radius: 0.25rem !important;
+        box-sizing: border-box !important;
+        position: relative !important;
+    }
 
-.select2-container--default .select2-selection--single .select2-selection__rendered {
-    order: 1 !important;
-    flex: 1 1 auto !important;
-    min-width: 0 !important;
-    font-size: 0.875rem !important;
-    line-height: 1.25rem !important;
-    padding-left: 0 !important;
-    padding-right: 0.5rem !important;
-    color: #111827 !important;
-}
+    .select2-container--default .select2-selection--single .select2-selection__rendered {
+        order: 1 !important;
+        flex: 1 1 auto !important;
+        min-width: 0 !important;
+        font-size: 0.875rem !important;
+        line-height: 1.25rem !important;
+        padding-left: 0 !important;
+        padding-right: 0.5rem !important;
+        color: #111827 !important;
+    }
 
-.select2-container--default .select2-selection--single .select2-selection__clear {
-    order: 2 !important;
-    float: none !important;
-    margin-left: auto !important;
-    margin-right: 1.5rem !important;
-    height: auto !important;
-    line-height: normal !important;
-    font-size: 1rem !important;
-    display: inline-flex !important;
-    align-items: center !important;
-}
+    .select2-container--default .select2-selection--single .select2-selection__clear {
+        order: 2 !important;
+        float: none !important;
+        margin-left: auto !important;
+        margin-right: 1.5rem !important;
+        height: auto !important;
+        line-height: normal !important;
+        font-size: 1rem !important;
+        display: inline-flex !important;
+        align-items: center !important;
+    }
 
-.select2-container--default .select2-selection--single .select2-selection__arrow {
-    order: 3 !important;
-    height: 100% !important;
-    top: 0 !important;
-    right: 0.5rem !important;
-}
+    .select2-container--default .select2-selection--single .select2-selection__arrow {
+        order: 3 !important;
+        height: 100% !important;
+        top: 0 !important;
+        right: 0.5rem !important;
+    }
 </style>
 @endpush

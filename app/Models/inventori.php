@@ -11,6 +11,7 @@ class inventori extends Model
         'nama_barang',
         'id_kategori',
         'id_uom',
+        'qty_by_uom',
         'stok',
         'lead_time',
         'average_daily_usage',

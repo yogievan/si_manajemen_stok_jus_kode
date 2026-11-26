@@ -11,6 +11,7 @@ class resepMenuDetail extends Model
     protected $fillable = [
         'id_menu',
         'id_inventori',
+        'id_uom',
         'qty',
     ];
 }

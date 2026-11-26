@@ -5,6 +5,25 @@
 @endsection
 @section('name_page', 'Detail Laporan stok Harian (Stock In/Out) Periode ' . \Carbon\Carbon::createFromFormat('!m', $laporanStokHarian->bulan)->translatedFormat('F') . ' - ' . $laporanStokHarian->tahun)
 @section('content')
+@php
+    $kedatanganGrouped = isset($kedatanganGrouped)
+        ? collect($kedatanganGrouped)
+        : collect($dataKedatangan ?? [])
+            ->filter(fn ($k) => !empty($k->tgl_kedatangan) && !empty($k->id_inventori))
+            ->groupBy(function ($k) {
+                $tgl = \Carbon\Carbon::parse($k->tgl_kedatangan)->format('Y-m-d');
+                return (int) $k->id_inventori . '|' . $tgl;
+            });
+
+    $stokGrouped = isset($stokGrouped)
+        ? collect($stokGrouped)
+        : collect($dataStok ?? [])
+            ->filter(fn ($s) => !empty($s->tgl_keluar) && !empty($s->id_inventori))
+            ->groupBy(function ($s) {
+                $tgl = \Carbon\Carbon::parse($s->tgl_keluar)->format('Y-m-d');
+                return (int) $s->id_inventori . '|' . $tgl;
+            });
+@endphp
 <div>
     <div class="mb-6">
         <a href="{{ route('finance.laporanStokHarian') }}" class="group inline-flex items-center gap-2 text-gray-400 hover:text-red-600 transition">
@@ -21,7 +40,7 @@
                     <th rowspan="2" class="sticky left-0 z-40 bg-[#565725] border border-gray-400 p-2 text-center w-[40px] min-w-[40px]">No</th>
                     <th rowspan="2" class="sticky left-[40px] z-40 bg-[#565725] border border-gray-400 p-2 text-center w-[160px] min-w-[160px]">Nama</th>
                     <th rowspan="2" class="border border-gray-400 p-2 text-center w-[120px] min-w-[120px]">Kategori</th>
-                    <th rowspan="2" class="border border-gray-400 p-2 text-center w-[90px] min-w-[90px]">Stok Awal</th>
+                    <th rowspan="2" class="border border-gray-400 p-2 text-center w-[90px] min-w-[90px]">Stok</th>
                     <th rowspan="2" class="border border-gray-400 p-2 text-center w-[80px] min-w-[80px]">Uom</th>
 
                     @for ($i = 1; $i <= $jumlahHari; $i++)
@@ -42,70 +61,61 @@
 
             <tbody>
                 @foreach ($inventori as $no => $item)
-                <tr class="hover:bg-gray-100">
-                    <td class="sticky left-0 z-20 border border-gray-300 p-1.5 text-center bg-white w-[40px]">
-                        {{++$no}}
-                    </td>
-                    <td class="sticky left-[40px] z-20 border border-gray-300 p-1.5 bg-white w-[160px] truncate">
-                        {{ $item->nama_barang }}
-                    </td>
-
                     @php
                         $kat = $kategori->firstWhere('id', $item->id_kategori);
                         $warna = $colorMap[$item->id_kategori] ?? 'bg-gray-100';
+                        $idUom = (int) ($item->id_uom ?? ($item->uom->id ?? 0));
+                        $pakaiDesimal = in_array($idUom, [2, 6, 7, 10], true);
+                        $nilaiStok = $item->stok;
+                        $desimalOut = (strtolower(optional($uom->firstWhere('id', $item->id_uom))->nama_uom) === 'kg') ? 2 : 0;
                     @endphp
-                    <td class="border border-gray-300 p-1.5 text-center {{ $warna }} text-black w-[120px]">
-                        {{ $kat->nama_kategori ?? '-' }}
-                    </td>
-                    <td class="border border-gray-300 p-1.5 text-center w-[90px] font-bold">
-                        {{ $item->stok }}
-                    </td>
-                    <td class="border border-gray-300 p-1.5 text-center bg-gray-50 w-[80px]">
-                        {{ optional($uom->firstWhere('id', $item->id_uom))->nama_uom }}
-                    </td>
-
-                    @for ($i = 1; $i <= $jumlahHari; $i++)
-                        @php
-                            $tanggalLoop = \Carbon\Carbon::createFromDate($laporanStokHarian->tahun, $laporanStokHarian->bulan, $i)->format('Y-m-d');
-
-                            $kedatanganHariIni = collect($dataKedatangan)->filter(function($k) use ($item, $tanggalLoop) {
-                                if (!$k->tgl_kedatangan) return false;
-                                return $k->id_inventori == $item->id &&
-                                    \Carbon\Carbon::parse($k->tgl_kedatangan)->format('Y-m-d') == $tanggalLoop;
-                            })->first();
-
-                            $stokMasukHariIni = collect($dataStok)->filter(function($s) use ($item, $tanggalLoop) {
-                                if (!$s->tgl_masuk) return false;
-                                return $s->id_inventori == $item->id &&
-                                    \Carbon\Carbon::parse($s->tgl_masuk)->format('Y-m-d') == $tanggalLoop;
-                            })->first();
-
-                            $stokKeluarHariIni = collect($dataStok)->filter(function($s) use ($item, $tanggalLoop) {
-                                if (!$s->tgl_keluar) return false;
-                                return $s->id_inventori == $item->id &&
-                                    \Carbon\Carbon::parse($s->tgl_keluar)->format('Y-m-d') == $tanggalLoop;
-                            })->first();
-
-                            $in = optional($kedatanganHariIni)->qty_kedatangan ?? (optional($stokMasukHariIni)->stok_masuk ?? 0);
-                            $out = optional($stokKeluarHariIni)->stok_keluar ?? 0;
-                        @endphp
-                        @php
-                            $kat = $kategori->firstWhere('id', $item->id_kategori);
-                            $warna = $colorMap[$item->id_kategori] ?? 'bg-gray-100';
-
-                            $namaUom = strtolower(optional($uom->firstWhere('id', $item->id_uom))->nama_uom);
-
-                            $desimal = ($namaUom == 'kg') ? 2 : 0;
-                        @endphp
-
-                        <td class="border border-gray-300 p-1.5 text-center w-[50px] {{ $in > 0 ? 'text-green-800 bg-green-100' : 'bg-white text-gray-400' }}">
-                            {{ $in > 0 ? number_format($in, $desimal) : '-' }}
+                    <tr class="hover:bg-gray-100">
+                        <td class="sticky left-0 z-20 border border-gray-300 p-1.5 text-center bg-white w-[40px]">
+                            {{ ++$no }}
                         </td>
-                        <td class="border border-gray-300 p-1.5 text-center w-[50px] {{ $out > 0 ? 'text-red-800 bg-red-100' : 'bg-gray-100 text-gray-400' }}">
-                            {{ $out > 0 ? number_format($out, $desimal) : '-' }}
+                        <td class="sticky left-[40px] z-20 border border-gray-300 p-1.5 bg-white w-[160px] truncate">
+                            {{ $item->nama_barang }}
                         </td>
-                    @endfor
-                </tr>
+                        <td class="border border-gray-300 p-1.5 text-center {{ $warna }} text-black w-[120px]">
+                            {{ $kat->nama_kategori ?? '-' }}
+                        </td>
+                        <td class="border border-gray-300 p-1.5 text-center w-[90px] font-bold">
+                            @if ($nilaiStok === null)
+                                -
+                            @elseif ($pakaiDesimal)
+                                {{ rtrim(rtrim(number_format((float) $nilaiStok, 2, '.', ''), '0'), '.') }}
+                            @else
+                                {{ number_format((float) $nilaiStok, 0, '.', ',') }}
+                            @endif
+                        </td>
+                        <td class="border border-gray-300 p-1.5 text-center bg-gray-50 w-[80px]">
+                            {{ optional($uom->firstWhere('id', $item->id_uom))->nama_uom }}
+                        </td>
+
+                        @for ($i = 1; $i <= $jumlahHari; $i++)
+                            @php
+                                $tanggalLoop = \Carbon\Carbon::createFromDate($laporanStokHarian->tahun, $laporanStokHarian->bulan, $i)->format('Y-m-d');
+                                $keyLookup = (int) $item->id . '|' . $tanggalLoop;
+
+                                $kedatangan = (float) ($kedatanganGrouped->get($keyLookup, collect())->sum('qty_kedatangan'));
+                                $dataOut = $stokGrouped->get($keyLookup, collect());
+
+                                $in = $kedatangan + (float) $dataOut->sum('buah_prep');
+
+                                $out = (float) $dataOut->sum('stok_keluar')
+                                     + (float) $dataOut->sum('keluar_buah_utuh')
+                                     + (float) $dataOut->sum('buah_susut')
+                                     + (float) $dataOut->sum('buah_tidak_bisa_digunakan');
+                            @endphp
+
+                            <td class="border border-gray-300 p-1.5 text-center w-[50px] {{ $in > 0 ? 'text-green-800 bg-green-100' : 'bg-white text-gray-400' }}">
+                                {{ $in > 0 ? number_format($in, $pakaiDesimal ? 2 : 0) : '-' }}
+                            </td>
+                            <td class="border border-gray-300 p-1.5 text-center w-[50px] {{ $out > 0 ? 'text-red-800 bg-red-100' : 'bg-gray-100 text-gray-400' }}">
+                                {{ $out > 0 ? number_format($out, $desimalOut) : '-' }}
+                            </td>
+                        @endfor
+                    </tr>
                 @endforeach
             </tbody>
         </table>

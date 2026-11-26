@@ -221,30 +221,34 @@ class financeController extends Controller
     public function detailLaporanStokHarianFinance($id)
     {
         $laporanStokHarian = laporanStokHarian::findOrFail($id);
-        $dataKedatangan = kedatanganBahanBakuDetail::all();
-
+        $dataKedatangan = kedatanganBahanBakuDetail::whereMonth('tgl_kedatangan', $laporanStokHarian->bulan)
+            ->whereYear('tgl_kedatangan', $laporanStokHarian->tahun)
+            ->get();
         $dataStok = laporanStokHarianDetail::from('detail_laporan_stok_harian as stok')
             ->join('inventori as inv', 'stok.id_inventori', '=', 'inv.id')
-            ->leftJoin('detail_kedatangan_bahan_baku as datang', function($join) {
-                $join->on('stok.id_inventori', '=', 'datang.id_inventori')
-                    ->on('stok.tgl_masuk', '=', 'datang.tgl_kedatangan');
-            })
-           ->select(
+            ->whereMonth('stok.tgl_keluar', $laporanStokHarian->bulan)
+            ->whereYear('stok.tgl_keluar', $laporanStokHarian->tahun)
+            ->select(
                 'stok.id',
+                'stok.id_laporan_stok_harian',
                 'stok.id_inventori',
-                'stok.tgl_masuk',
                 'stok.tgl_keluar',
                 'inv.nama_barang',
-                'stok.stok_awal',
-                'stok.stok_masuk',
                 'stok.stok_keluar',
-                'stok.stok_akhir',
-                'datang.qty_kedatangan',
-                'datang.lampiran_kedatangan'
+                'stok.keluar_buah_utuh',
+                'stok.buah_susut',
+                'stok.buah_tidak_bisa_digunakan',
+                'stok.buah_prep',
+                'stok.buah_prep_rusak',
+                'stok.stok_akhir'
             )
             ->get();
 
-        $inventori = inventori::orderBy('id_kategori', 'asc')->orderBy('id', 'asc')->get();
+        $inventori = Inventori::with('uom')
+            ->orderBy('id_kategori', 'asc')
+            ->orderBy('id', 'asc')
+            ->get();
+
         $kategori = Kategori::all();
 
         $colorMap = [
@@ -255,10 +259,12 @@ class financeController extends Controller
             5 => 'bg-black text-white',
             6 => 'bg-red-600 text-white',
         ];
-        $uom = uom::all();
-        $jumlahHari = Carbon::createFromDate($laporanStokHarian->tahun, $laporanStokHarian->bulan, 1)->daysInMonth;
 
-        return view('finance.detailLaporanStokHarian', compact('laporanStokHarian', 'inventori', 'kategori', 'colorMap', 'uom', 'jumlahHari', 'dataStok', 'dataKedatangan'));
+        $uom = uom::all();
+        $jumlahHari = \Carbon\Carbon::createFromDate($laporanStokHarian->tahun, $laporanStokHarian->bulan, 1)->daysInMonth;
+
+        return view('finance.detailLaporanStokHarian', compact('laporanStokHarian','inventori','kategori','colorMap','uom','jumlahHari','dataStok','dataKedatangan'
+        ));
     }
 
     public function laporanPenjualanHarianFinance()
