@@ -1,13 +1,35 @@
 @extends('layout.dashboard')
-@section('web_title', 'Finance Laporan Permintaan Bahan Baku')
+@section('web_title', 'Inventory Control Laporan Permintaan Bahan Baku')
 @section('menu')
-    @include('layout.menu.finance')
+    @include('layout.menu.inventoryControl')
 @endsection
 @section('name_page', 'Detail Formulir Permintaan Bahan Baku')
 @section('content')
+    @php
+        $decimalUomIds = [2, 6, 7, 10];
+        $decimalUomNames = ['kg', 'kilogram', 'l', 'liter', 'lt'];
+
+        $formatQtyByUom = function ($value, $uomId = null, $uomName = null) use ($decimalUomIds, $decimalUomNames) {
+            if ($value === null || $value === '') {
+                return '-';
+            }
+
+            $normalizedUom = strtolower(trim((string) $uomName));
+            $isDecimal = in_array((int) $uomId, $decimalUomIds, true)
+                || in_array($normalizedUom, $decimalUomNames, true);
+
+            if ($isDecimal) {
+                $formatted = number_format((float) $value, 2, ',', '.');
+                return rtrim(rtrim($formatted, '0'), ',');
+            }
+
+            return number_format((float) round((float) $value), 0, ',', '.');
+        };
+    @endphp
+
     <div>
         <div class="mb-6">
-            <a href="{{ route('finance.laporanKedatanganBahanBaku') }}" class="group inline-flex items-center gap-2 text-gray-400 hover:text-red-600 transition">
+            <a href="{{ route('inventoryControl.laporanKedatanganBahanBaku') }}" class="group inline-flex items-center gap-2 text-gray-400 hover:text-red-600 transition">
                 <i class="fas fa-arrow-left group-hover:text-red-600"></i>
                 <span class="group-hover:text-red-600 text-xl font-bold">
                     Kembali ke Halaman Sebelumnya
@@ -39,23 +61,25 @@
                     @php
                         $item = $inventori->firstWhere('id', $detail->id_inventori);
                         $reqDetail = $permintaanBahanBakuDetail->firstWhere('id_inventori', $detail->id_inventori);
+                        $uomId = $item?->id_uom ?? ($item?->uom?->id ?? null);
+                        $uomName = $item?->uom?->nama_uom ?? null;
                     @endphp
                     <tr class="item-row text-[#565725] text-center">
                         <td class="border text-center w-[20px]">{{++$no}}</td>
                         <td class="border p-2 w-[200px]">
-                            {{ $item->nama_barang }}
+                            {{ $item?->nama_barang ?? '-' }}
                         </td>
                         <td class="border p-2 w-[20px]">
-                            {{ $reqDetail->qty_approve }}
+                            {{ $formatQtyByUom($reqDetail?->qty_approve, $uomId, $uomName) }}
                         </td>
                         <td class="border p-2 w-[50px]">
                             {{ $detail->tgl_kedatangan ? \Carbon\Carbon::parse($detail->tgl_kedatangan)->translatedFormat('l, d F Y') : '-' }}
                         </td>
                         <td class="border p-2 w-[20px]">
-                            {{ $detail->qty_kedatangan ?? '-' }}
+                            {{ $formatQtyByUom($detail->qty_kedatangan, $uomId, $uomName) }}
                         </td>
                         <td class="border p-2 text-center text-[#565725] w-[20px]">
-                            {{ $item->uom->nama_uom }}
+                            {{ $uomName ?? '-' }}
                         </td>
                         <td class="border p-2 w-[150px]">
                             <a href="{{ $detail->lampiran_kedatangan }}" target="_blank" class="text-blue-600">
@@ -66,10 +90,10 @@
                             {{ $detail->keterangan_manager ?? '-' }}
                         </td>
                         <td class="border p-2 w-[150px]">
-                            {{ $detail->status_finance ?? '-' }}
+                            {{ $detail->status ?? '-' }}
                         </td>
                         <td class="border p-2 w-[150px]">
-                            {{ $detail->confirm_finance ?? '-' }}
+                            {{ $detail->confirm ?? '-' }}
                         </td>
                     </tr>
                 @endforeach

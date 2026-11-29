@@ -220,7 +220,7 @@
     order: 2 !important;
     float: none !important;
     margin-left: auto !important;
-    margin-right: 1.5rem !important; /* Jarak aman antara tombol silang (x) dan panah dropdown */
+    margin-right: 1.5rem !important;
     height: auto !important;
     line-height: normal !important;
     font-size: 1rem !important;

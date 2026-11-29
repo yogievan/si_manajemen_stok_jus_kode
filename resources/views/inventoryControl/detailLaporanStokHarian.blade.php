@@ -1,7 +1,7 @@
 @extends('layout.dashboard')
-@section('web_title', 'Finance Laporan stok Harian')
+@section('web_title', 'Inventory Control Laporan stok Harian')
 @section('menu')
-    @include('layout.menu.finance')
+    @include('layout.menu.inventoryControl')
 @endsection
 @section('name_page', 'Detail Laporan stok Harian (Stock In/Out) Periode ' . \Carbon\Carbon::createFromFormat('!m', $laporanStokHarian->bulan)->translatedFormat('F') . ' - ' . $laporanStokHarian->tahun)
 @section('content')
@@ -26,7 +26,7 @@
 @endphp
 <div>
     <div class="mb-6">
-        <a href="{{ route('finance.laporanStokHarian') }}" class="group inline-flex items-center gap-2 text-gray-400 hover:text-red-600 transition">
+        <a href="{{ route('inventoryControl.laporanStokHarian') }}" class="group inline-flex items-center gap-2 text-gray-400 hover:text-red-600 transition">
             <i class="fas fa-arrow-left group-hover:text-red-600"></i>
             <span class="group-hover:text-red-600 text-xl font-bold">
                 Kembali ke Halaman Sebelumnya

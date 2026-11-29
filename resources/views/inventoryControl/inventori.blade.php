@@ -1,7 +1,7 @@
 @extends('layout.dashboard')
-@section('web_title', 'Finance Inventori')
+@section('web_title', 'Inventory Control Inventori')
 @section('menu')
-    @include('layout.menu.finance')
+    @include('layout.menu.inventoryControl')
 @endsection
 @section('name_page', 'Inventori')
 @section('content')
@@ -28,7 +28,7 @@
                     </div>
 
                     <div class="p-4 space-y-4">
-                        <form action="{{ route('finance.inventori.tambah') }}" method="POST" class="grid grid-cols-1 gap-4">
+                        <form action="{{ route('inventoryControl.inventori.tambah') }}" method="POST" class="grid grid-cols-1 gap-4">
                             @csrf
                             <div>
                                 <input autocomplete="off" type="text" name="nama_barang" class="bg-white p-2 rounded outline-none w-full font-normal focus:ring-green-500 focus:border-green-500" placeholder="Nama Barang" required>
@@ -189,7 +189,7 @@
                                                     </div>
 
                                                     <div class="p-4 space-y-4">
-                                                        <form action="{{ route('finance.inventori.edit') }}" method="POST" class="grid grid-cols-1 gap-4">
+                                                        <form action="{{ route('inventoryControl.inventori.edit') }}" method="POST" class="grid grid-cols-1 gap-4">
                                                             @csrf
                                                             <input type="hidden" name="id" id="edit-id">
                                                             <div>
@@ -220,7 +220,7 @@
                                                                 <input type="number" name="reorder_point" id="edit-reorder_point" class="bg-white p-2 rounded outline-none w-full font-normal focus:ring-green-500 focus:border-green-500" placeholder="Reorder Point">
                                                             </div>
                                                             <button type="submit" class="bg-blue-600 hover:bg-blue-800 p-2 rounded-md text-white w-full align-center">
-                                                                <i class="fas fa-plus-circle text-[16px] text-center"></i> Perbarui Bahan Baku
+                                                                <i class="fas fa-save text-[16px]"></i> Perbarui Bahan Baku
                                                             </button>
                                                         </form>
                                                     </div>
@@ -228,7 +228,7 @@
                                             </div>
                                         </div>
                                         <div>
-                                            <a href="{{ route('finance.inventori.hapus', $item->id) }}" data-confirm-delete="true">
+                                            <a href="{{ route('inventoryControl.inventori.hapus', $item->id) }}" data-confirm-delete="true">
                                                 <button class="bg-red-600 hover:bg-red-800 p-2 rounded-md text-white " window="Hapus Bahan Baku">
                                                     <i class="fas fa-trash text-[16px]"></i>
                                                 </button>

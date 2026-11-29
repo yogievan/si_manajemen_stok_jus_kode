@@ -5,6 +5,40 @@
 @endsection
 @section('name_page', 'Edit Formulir Permintaan Bahan Baku')
 @section('content')
+    @php
+        $decimalUomIds = [2, 6, 7, 10];
+
+        $isDecimalUom = function ($uomId = null) use ($decimalUomIds) {
+            return in_array((int) $uomId, $decimalUomIds, true);
+        };
+
+        $formatQtyByUom = function ($value, $uomId = null) use ($isDecimalUom) {
+            if ($value === null || $value === '') {
+                return '-';
+            }
+
+            if ($isDecimalUom($uomId)) {
+                $formatted = number_format((float) $value, 2, ',', '.');
+                return rtrim(rtrim($formatted, '0'), ',');
+            }
+
+            return number_format((float) round((float) $value), 0, ',', '.');
+        };
+
+        $formatInputQtyByUom = function ($value, $uomId = null) use ($isDecimalUom) {
+            if ($value === null || $value === '') {
+                return '';
+            }
+
+            if ($isDecimalUom($uomId)) {
+                $formatted = number_format((float) $value, 2, '.', '');
+                return rtrim(rtrim($formatted, '0'), '.');
+            }
+
+            return (string) round((float) $value);
+        };
+    @endphp
+
     <div>
         <div class="mb-6">
             <a href="{{ route('manager.laporanPermintaanBahanBaku') }}" class="group inline-flex items-center gap-2 text-gray-400 hover:text-red-600 transition">
@@ -20,7 +54,7 @@
         <div class="text-[#565725] mb-4">
             <div class="pb-2 font-semibold">Tanggal Pengajuan Permintaan Bahan Baku</div>
             <div class="relative max-w-sm">
-                <input id="date" value="{{ \Carbon\Carbon::parse($permintaanBahanBaku->tgl_request)->format('d-m-Y') }}" name="tgl_request" type="text" placeholder="Pilih tanggal"  class="w-full border border-gray-300 rounded-lg px-3 py-2 pr-10 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500"
+                <input id="date" value="{{ \Carbon\Carbon::parse($permintaanBahanBaku->tgl_request)->format('d-m-Y') }}" name="tgl_request" type="text" placeholder="Pilih tanggal" class="w-full border border-gray-300 rounded-lg px-3 py-2 pr-10 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500"
                 required>
 
                 <svg class="w-5 h-5 absolute right-3 top-2.5 text-gray-400"
@@ -34,62 +68,74 @@
         <table class="w-full border border-gray-300 text-sm">
             <thead class="bg-[#565725] text-white">
                 <tr>
-                <th class="border p-2 w-[50px]">No</th>
-                <th class="border p-2 w-[150px]">Nama Bahan Baku</th>
-                <th class="border p-2 w-[50px]">Jumlah Permintaan</th>
-                <th class="border p-2 w-[50px]">Sisa stok</th>
-                <th class="border p-2 w-[50px]">Jumlah Disetujui</th>
-                <th class="border p-2 w-[50px]">UOM</th>
-                <th class="border p-2 w-[100px]">Ket. Manager</th>
-                <th class="border p-2 w-[50px]">Status</th>
-                <th class="border p-2 w-[100px]">Ket. Finance</th>
-                <th class="border p-2 w-[50px]">Aksi</th>
-            </tr>
+                    <th class="border p-2 w-[50px]">No</th>
+                    <th class="border p-2 w-[150px]">Nama Bahan Baku</th>
+                    <th class="border p-2 w-[50px]">Jumlah Permintaan</th>
+                    <th class="border p-2 w-[50px]">Sisa stok</th>
+                    <th class="border p-2 w-[50px]">Jumlah Disetujui</th>
+                    <th class="border p-2 w-[50px]">UOM</th>
+                    <th class="border p-2 w-[100px]">Ket. Manager</th>
+                    <th class="border p-2 w-[50px]">Status</th>
+                    <th class="border p-2 w-[100px]">Ket. Purchasing</th>
+                    <th class="border p-2 w-[50px]">Aksi</th>
+                </tr>
             </thead>
             <tbody id="items">
-                @foreach ( $permintaanBahanBakuDetail as $no => $detail )
+                @foreach ($permintaanBahanBakuDetail as $no => $detail)
+                    @php
+                        $selectedItem = $inventori->firstWhere('id', $detail->id_inventori);
+                        $uomId = $selectedItem?->id_uom ?? ($selectedItem?->uom?->id ?? null);
+                        $allowDecimal = $isDecimalUom($uomId);
+                    @endphp
                     <tr class="item-row text-[#565725]">
-                        <td class="border text-center w-[50px]">{{++$no}}</td>
+                        <td class="border text-center w-[50px]">{{ ++$no }}</td>
                         <td class="border p-2">
-                            <select name="id_inventori[]" class="select-bahan w-full text-sm p-2 border rounded focus:ring-green-500 focus:border-green-500" required onchange="updateUOM(this)">
+                            <select name="id_inventori[]" class="select-bahan w-full text-sm p-2 border rounded focus:ring-green-500 focus:border-green-500" required>
                                 <option value="">Pilih Bahan Baku</option>
                                 @foreach ($inventori as $item)
-                                    @if ($detail->id_inventori == $item->id)
-                                        <option selected value="{{ $item->id }}" data-uom="{{ $item->uom->nama_uom }}" data-stok="{{ $item->stok }}">
-                                            {{ $item->nama_barang }}
-                                        </option>
-                                    @else
-                                        <option value="{{ $item->id }}" data-uom="{{ $item->uom->nama_uom }}" data-stok="{{ $item->stok }}">
-                                            {{ $item->nama_barang }}
-                                        </option>
-                                    @endif
+                                    @php
+                                        $optUomId = $item->id_uom ?? ($item->uom?->id ?? '');
+                                    @endphp
+                                    <option
+                                        {{ $detail->id_inventori == $item->id ? 'selected' : '' }}
+                                        value="{{ $item->id }}"
+                                        data-uom="{{ $item->uom?->nama_uom ?? '' }}"
+                                        data-uom-id="{{ $optUomId }}"
+                                        data-stok="{{ $formatQtyByUom($item->stok, $optUomId) }}"
+                                    >
+                                        {{ $item->nama_barang }}
+                                    </option>
                                 @endforeach
                             </select>
                         </td>
                         <td class="border p-2">
-                            <input autocomplete="off" type="number" step="any" value="{{ $detail->qty_request }}" name="qty_request[]" class="w-full text-[#565725] p-2 border rounded focus:ring-green-500 focus:border-green-500" required>
+                            <input
+                                autocomplete="off"
+                                type="number"
+                                step="{{ $allowDecimal ? 'any' : '1' }}"
+                                value="{{ $formatInputQtyByUom($detail->qty_request, $uomId) }}"
+                                name="qty_request[]"
+                                class="qty-request-input w-full text-[#565725] p-2 border rounded focus:ring-green-500 focus:border-green-500"
+                                required
+                            >
                         </td>
-                        @foreach ($inventori as $item)
-                            @if ($detail->id_inventori == $item->id)
-                                <td class="border p-2 text-center text-[12px] stok text-[#565725] w-[50px]">
-                                    {{ $item->stok }}
-                                </td>
-                                <td class="border p-2 text-center text-[12px] text-[#565725] w-[50px]">
-                                    {{ $detail->qty_approve }}
-                                </td>
-                                <td class="border p-2 text-center text-[12px] text-[#565725] w-[50px]">
-                                    {{ $item->uom->nama_uom }}
-                                </td>
-                            @endif
-                        @endforeach
-                        <td class="border p-2 text-center uom text-[#565725]">
+                        <td class="border p-2 text-center text-[12px] stok text-[#565725] w-[50px]">
+                            {{ $formatQtyByUom($selectedItem?->stok, $uomId) }}
+                        </td>
+                        <td class="border p-2 text-center text-[12px] text-[#565725] w-[50px]">
+                            {{ $formatQtyByUom($detail->qty_approve, $uomId) }}
+                        </td>
+                        <td class="border p-2 text-center text-[12px] uom text-[#565725] w-[50px]">
+                            {{ $selectedItem?->uom?->nama_uom ?? '-' }}
+                        </td>
+                        <td class="border p-2 text-center text-[#565725]">
                             <textarea name="keterangan_manager[]" rows="1" class="w-full text-sm text-[#565725] p-2 border rounded focus:ring-green-500 focus:border-green-500" placeholder="(Opsional)" oninput="this.style.height = ''; this.style.height = this.scrollHeight + 'px'">{{ $detail->keterangan_manager }}</textarea>
                         </td>
                         <td class="border p-2 text-center text-[12px] text-[#565725] w-[50px]">
-                            {{ $detail->status_finance }}
+                            {{ $detail->status ?? '-' }}
                         </td>
                         <td class="border p-2 text-center text-[12px] text-[#565725] w-[50px]">
-                            {{ $detail->keterangan_finance }}
+                            {{ $detail->keterangan_purchasing ?? '-' }}
                         </td>
                         <td class="border text-center p-2">
                             <button type="button" class="bg-red-500 text-white p-1 text-xl rounded w-full" onclick="hapusItem(this)">
@@ -111,16 +157,21 @@
 @endsection
 @push('scripts')
 <script>
+    const decimalUomIds = [2, 6, 7, 10];
+
     function initSelect2(element) {
         $(element).select2({
             placeholder: "Pilih Bahan Baku",
             allowClear: true,
             width: '100%'
-        }).on('select2:select', function (e) {
+        }).on('select2:select select2:clear change', function () {
             updateUOM(this);
             updateStok(this);
-        }).on('select2:open', function (e) {
-            document.querySelector('.select2-container--open .select2-search__field').focus();
+        }).on('select2:open', function () {
+            const searchField = document.querySelector('.select2-container--open .select2-search__field');
+            if (searchField) {
+                searchField.focus();
+            }
         });
     }
 
@@ -139,14 +190,22 @@
                 <select name="id_inventori[]" class="select-bahan w-full text-sm p-2 border rounded focus:ring-green-500 focus:border-green-500" required>
                     <option value="" selected disabled>Pilih Bahan Baku</option>
                     @foreach ($inventori as $item)
-                        <option value="{{ $item->id }}" data-uom="{{ $item->uom->nama_uom }}" data-stok="{{ $item->stok }}">
+                        @php
+                            $optUomId = $item->id_uom ?? ($item->uom?->id ?? '');
+                        @endphp
+                        <option
+                            value="{{ $item->id }}"
+                            data-uom="{{ $item->uom?->nama_uom ?? '' }}"
+                            data-uom-id="{{ $optUomId }}"
+                            data-stok="{{ $formatQtyByUom($item->stok, $optUomId) }}"
+                        >
                             {{ $item->nama_barang }}
                         </option>
                     @endforeach
                 </select>
             </td>
             <td class="border p-2">
-                <input autocomplete="off" type="number" step="any" name="qty_request[]" class="w-full text-sm text-[#565725] p-2 border rounded focus:ring-green-500 focus:border-green-500" required>
+                <input autocomplete="off" type="number" step="1" name="qty_request[]" class="qty-request-input w-full text-sm text-[#565725] p-2 border rounded focus:ring-green-500 focus:border-green-500" required>
             </td>
             <td class="border p-2 text-center text-[12px] stok text-[#565725] w-[50px]">-</td>
             <td class="border p-2 text-center text-[12px] text-[#565725] w-[50px]">-</td>
@@ -202,11 +261,24 @@
     function updateUOM(select){
         const selectedOption = $(select).find(':selected');
         const uom = selectedOption.attr("data-uom");
+        const uomId = parseInt(selectedOption.attr("data-uom-id"), 10);
         const row = select.closest("tr");
         const uomCell = row.querySelector(".uom");
+        const qtyInput = row.querySelector(".qty-request-input");
 
         if(uomCell){
             uomCell.innerText = uom ? uom : "-";
+        }
+
+        if (qtyInput) {
+            if (decimalUomIds.includes(uomId)) {
+                qtyInput.step = "any";
+            } else {
+                qtyInput.step = "1";
+                if (qtyInput.value !== "") {
+                    qtyInput.value = Math.round(parseFloat(qtyInput.value) || 0);
+                }
+            }
         }
     }
 
@@ -222,7 +294,6 @@
     }
 </script>
 @endpush
-@push('styles')
 @push('styles')
 <style>
     .select2-container--default .select2-selection--single {
@@ -252,7 +323,7 @@
     order: 2 !important;
     float: none !important;
     margin-left: auto !important;
-    margin-right: 1.5rem !important; /* Jarak aman antara tombol silang (x) dan panah dropdown */
+    margin-right: 1.5rem !important;
     height: auto !important;
     line-height: normal !important;
     font-size: 1rem !important;

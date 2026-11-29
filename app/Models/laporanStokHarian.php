@@ -11,7 +11,5 @@ class laporanStokHarian extends Model
     protected $fillable = [
         'bulan',
         'tahun',
-        'status_manager',
-        'confirm_finance',
     ];
 }

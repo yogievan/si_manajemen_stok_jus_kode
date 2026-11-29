@@ -14,7 +14,7 @@ class permintaanBahanBakuDetail extends Model
         'qty_request',
         'qty_approve',
         'keterangan_manager',
-        'keterangan_finance',
-        'status_finance',
+        'keterangan_purchasing',
+        'status',
     ];
 }

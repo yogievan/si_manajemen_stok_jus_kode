@@ -77,7 +77,7 @@ class inventoriSeeder extends Seeder
             ['nama_barang' => 'Alpukat (Buah Utuh)', 'id_kategori' => 3, 'lead_time' => 2, 'id_uom' => 7, 'qty_by_uom' => null, 'stok' => 11.45],
             ['nama_barang' => 'Blackberry (Buah Utuh)', 'id_kategori' => 3, 'lead_time' => 2, 'id_uom' => 7, 'qty_by_uom' => null, 'stok' => 2.20],
             ['nama_barang' => 'Jambu (Buah Utuh)', 'id_kategori' => 3, 'lead_time' => 2, 'id_uom' => 7, 'qty_by_uom' => null, 'stok' => 0],
-            ['nama_barang' => 'Jeruk (Buah Utuh)', 'id_kategori' => 3, 'lead_time' => 2, 'id_uom' => 7, 'qty_by_uom' => null, 'stok' => 11.82],
+            ['nama_barang' => 'Jeruk (Buah Utuh)', 'id_kategori' => 3, 'lead_time' => 2, 'id_uom' => 7, 'qty_by_uom' => null, 'stok' => 8.72],
             ['nama_barang' => 'Mangga Frozen (Buah Utuh)', 'id_kategori' => 3, 'lead_time' => 2, 'id_uom' => 7, 'qty_by_uom' => null, 'stok' => 30.40],
             ['nama_barang' => 'Melon (Buah Utuh)', 'id_kategori' => 3, 'lead_time' => 2, 'id_uom' => 7, 'qty_by_uom' => null, 'stok' => 2.52],
             ['nama_barang' => 'Naga (Buah Utuh)', 'id_kategori' => 3, 'lead_time' => 2, 'id_uom' => 7, 'qty_by_uom' => null, 'stok' => 0],

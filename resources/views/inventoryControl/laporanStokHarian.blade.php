@@ -1,7 +1,7 @@
 @extends('layout.dashboard')
-@section('web_title', 'Finance Laporan stok Harian')
+@section('web_title', 'Inventory Control Laporan stok Harian')
 @section('menu')
-    @include('layout.menu.finance')
+    @include('layout.menu.inventoryControl')
 @endsection
 @section('name_page', 'Laporan stok Harian (Stock In/Out)')
 @section('content')
@@ -27,7 +27,7 @@
                     </div>
 
                     <div class="p-4 space-y-4">
-                        <form action="{{ route('finance.laporanStokHarian.tambah') }}" method="POST" class="grid grid-cols-1 gap-4">
+                        <form action="{{ route('inventoryControl.laporanStokHarian.tambah') }}" method="POST" class="grid grid-cols-1 gap-4">
                             @csrf
                             <div class="grid grid-cols-2 gap-2">
                                 <select name="bulan" class="border border-gray-400 p-2 rounded focus:outline-none focus:border-blue-500">
@@ -92,7 +92,7 @@
                                      <b> {{ \Carbon\Carbon::createFromFormat('!m', $item->bulan)->translatedFormat('F') }} - {{ $item->tahun }} </b>
                                 </td>
                                 <td class="px-2 py-1 border border-default w-[200px] text-center">
-                                    <a href="{{ route('finance.laporanStokHarian.detail', $item->id) }}">
+                                    <a href="{{ route('inventoryControl.laporanStokHarian.detail', $item->id) }}">
                                         <button class="bg-gray-600 hover:bg-gray-800 p-2 rounded-md text-white">
                                             <i class="fas fa-file-alt text-[16px]"></i> Detail Laporan Stok Harian
                                         </button>

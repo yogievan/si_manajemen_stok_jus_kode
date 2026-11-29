@@ -5,6 +5,23 @@
 @endsection
 @section('name_page', 'Detail Laporan Kedatangan Bahan Baku')
 @section('content')
+    @php
+        $decimalUomIds = [2, 6, 7, 10];
+
+        $formatQtyByUom = function ($value, $uomId = null) use ($decimalUomIds) {
+            if ($value === null || $value === '') {
+                return '-';
+            }
+
+            if (in_array((int) $uomId, $decimalUomIds, true)) {
+                $formatted = number_format((float) $value, 2, ',', '.');
+                return rtrim(rtrim($formatted, '0'), ',');
+            }
+
+            return number_format((float) round((float) $value), 0, ',', '.');
+        };
+    @endphp
+
     <div>
         <div class="mb-6">
             <a href="{{ route('manager.laporanKedatanganBahanBaku') }}" class="group inline-flex items-center gap-2 text-gray-400 hover:text-red-600 transition">
@@ -39,23 +56,24 @@
                     @php
                         $item = $inventori->firstWhere('id', $detail->id_inventori);
                         $reqDetail = $permintaanBahanBakuDetail->firstWhere('id_inventori', $detail->id_inventori);
+                        $uomId = $item?->id_uom ?? ($item?->uom?->id ?? null);
                     @endphp
                     <tr class="item-row text-[#565725] text-center">
                         <td class="border text-center w-[20px]">{{++$no}}</td>
                         <td class="border p-2 w-[200px]">
-                            {{ $item->nama_barang }}
+                            {{ $item?->nama_barang ?? '-' }}
                         </td>
-                        <td class="border p-2 w-[20px]">
-                            {{ $reqDetail->qty_approve }}
+                        <td class="border p-2 w-[20px] bg-gray-600 text-white">
+                            {{ $formatQtyByUom($reqDetail?->qty_approve, $uomId) }}
                         </td>
                         <td class="border p-2 w-[50px]">
                             {{ $detail->tgl_kedatangan ? \Carbon\Carbon::parse($detail->tgl_kedatangan)->translatedFormat('l, d F Y') : '-' }}
                         </td>
-                        <td class="border p-2 w-[20px]">
-                            {{ $detail->qty_kedatangan ?? '-' }}
+                        <td class="border p-2 w-[20px] bg-gray-600 text-white">
+                            {{ $formatQtyByUom($detail->qty_kedatangan, $uomId) }}
                         </td>
                         <td class="border p-2 text-center text-[#565725] w-[20px]">
-                            {{ $item->uom->nama_uom }}
+                            {{ $item?->uom?->nama_uom ?? '-' }}
                         </td>
                         <td class="border p-2 w-[150px]">
                             <a href="{{ $detail->lampiran_kedatangan }}" target="_blank" class="text-blue-600">
@@ -66,10 +84,10 @@
                             {{ $detail->keterangan_manager ?? '-' }}
                         </td>
                         <td class="border p-2 w-[150px]">
-                            {{ $detail->status_finance ?? '-' }}
+                            {{ $detail->status ?? '-' }}
                         </td>
                         <td class="border p-2 w-[150px]">
-                            {{ $detail->confirm_finance ?? '-' }}
+                            {{ $detail->confirm ?? '-' }}
                         </td>
                     </tr>
                 @endforeach

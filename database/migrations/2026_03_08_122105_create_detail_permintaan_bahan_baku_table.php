@@ -18,8 +18,8 @@ return new class extends Migration
             $table->decimal('qty_request', 11, 2)->nullable();
             $table->decimal('qty_approve', 11, 2)->nullable();
             $table->string('keterangan_manager')->nullable();
-            $table->string('keterangan_finance')->nullable();
-            $table->string('status_finance')->nullable();
+            $table->string('keterangan_purchasing')->nullable();
+            $table->string('status')->nullable();
             $table->timestamps();
         });
     }

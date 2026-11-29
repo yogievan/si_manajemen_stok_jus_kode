@@ -1,7 +1,7 @@
 @extends('layout.dashboard')
-@section('web_title', 'Finance Laporan Permintaan Bahan Baku')
+@section('web_title', 'Inventory Control Laporan Permintaan Bahan Baku')
 @section('menu')
-    @include('layout.menu.finance')
+    @include('layout.menu.inventoryControl')
 @endsection
 @section('name_page', 'Laporan Permintaan Bahan Baku')
 @section('content')
@@ -44,13 +44,13 @@
                             </td>
                             <td class="px-2 py-1 border border-default">
                                 <div class="flex justify-center gap-2">
-                                    <a href="{{ route('finance.laporanPermintaanBahanBaku.detail', $item->id) }}">
+                                    <a href="{{ route('inventoryControl.laporanPermintaanBahanBaku.detail', $item->id) }}">
                                         <button class="bg-gray-600 hover:bg-gray-800 p-2 rounded-md text-white">
                                             <i class="fas fa-file-alt text-[16px]"></i> Detail
                                         </button>
                                     </a>
 
-                                    <a href="{{ route('finance.laporanPermintaanBahanBaku.validasi', $item->id) }}" class="flex-1">
+                                    <a href="{{ route('inventoryControl.laporanPermintaanBahanBaku.validasi', $item->id) }}" class="flex-1">
                                         <button class="bg-green-600 hover:bg-green-800 p-2 rounded-md text-white w-full">
                                             <i class="fas fa-tasks text-[16px]"></i> Validasi Lap. Permintaan
                                         </button>

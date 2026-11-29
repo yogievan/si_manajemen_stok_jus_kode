@@ -1,0 +1,58 @@
+@extends('layout.dashboard')
+@section('web_title', 'Inventory Control Laporan Penjualan Kasir')
+@section('menu')
+    @include('layout.menu.inventoryControl')
+@endsection
+@section('name_page', 'Laporan Penjualan Harian')
+@section('content')
+<div>
+    <div class="mb-4">
+        <a href="{{ route('inventoryControl.laporanPenjualanHarian.tambah') }}">
+            <button type="button" class="bg-green-600 hover:bg-green-800 p-2 rounded-md text-white">
+                <i class="fas fa-plus-circle text-[16px]"></i> Tambah Laporan Penjualan Harian
+            </button>
+        </a>
+    </div>
+
+    <div class="relative max-h-screen overflow-x-auto overflow-y-auto custom-scrollbar bg-neutral-primary-soft shadow-xs border border-gray-300">
+            <table class="w-full text-sm text-left text-[#565725]">
+                <thead class="sticky top-0 z-30 bg-[#565725] text-white">
+                    <tr>
+                        <th scope="col" rowspan="2" class="px-4 py-3 text-center border border-gray-300">
+                            No
+                        </th>
+                        <th scope="col" rowspan="2" class="px-4 py-3 text-center border border-gray-300">
+                            Tanggal Laporan Penjualan
+                        </th>
+                        <th scope="col" colspan="{{ $kategoriMenu->count() }}" class="px-4 py-2 text-center border border-gray-300">
+                            Jumlah Penjualan
+                        </th>
+                        <th scope="col" rowspan="2" class="px-4 py-3 text-center border border-gray-300">
+                            Aksi
+                        </th>
+                    </tr>
+                    <tr>
+                        @foreach ($kategoriMenu as $katMenu)
+                            <th scope="col" class="px-3 py-2 text-center border border-gray-300">{{ $katMenu->nama_kategori }}</th>
+                        @endforeach
+                    </tr>
+                </thead>
+                <tbody>
+                    @if ($laporanPenjualanHarian->count() > 0)
+                        @foreach ($laporanPenjualanHarian as $no => $item)
+                            <tr class="odd:bg-neutral-primary even:bg-neutral-secondary-soft border-b border-default text-[12px]">
+                                <th scope="row" class="px-2 py-1 font-medium text-heading whitespace-nowrap text-center">
+                                    {{ ++$no }}
+                                </th>
+                            </tr>
+                        @endforeach
+                    @else
+                        <tr class="border">
+                            <td colspan="{{ 3 + $kategoriMenu->count() }}" class="text-center p-4">No Record Data</td>
+                        </tr>
+                    @endif
+                </tbody>
+            </table>
+        </div>
+</div>
+@endsection

@@ -15,8 +15,6 @@ return new class extends Migration
             $table->id();
             $table->integer('bulan')->nullable();
             $table->integer('tahun')->nullable();
-            $table->string('status_manager')->nullable();
-            $table->string('confirm_finance')->nullable();
             $table->timestamps();
         });
     }

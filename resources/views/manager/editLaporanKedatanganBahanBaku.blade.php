@@ -5,6 +5,40 @@
 @endsection
 @section('name_page', 'Edit Formulir Kedatangan Bahan Baku')
 @section('content')
+    @php
+        $decimalUomIds = [2, 6, 7, 10];
+
+        $isDecimalUom = function ($uomId = null) use ($decimalUomIds) {
+            return in_array((int) $uomId, $decimalUomIds, true);
+        };
+
+        $formatQtyByUom = function ($value, $uomId = null) use ($isDecimalUom) {
+            if ($value === null || $value === '') {
+                return '-';
+            }
+
+            if ($isDecimalUom($uomId)) {
+                $formatted = number_format((float) $value, 2, ',', '.');
+                return rtrim(rtrim($formatted, '0'), ',');
+            }
+
+            return number_format((float) round((float) $value), 0, ',', '.');
+        };
+
+        $formatInputQtyByUom = function ($value, $uomId = null) use ($isDecimalUom) {
+            if ($value === null || $value === '') {
+                return '';
+            }
+
+            if ($isDecimalUom($uomId)) {
+                $formatted = number_format((float) $value, 2, '.', '');
+                return rtrim(rtrim($formatted, '0'), '.');
+            }
+
+            return (string) round((float) $value);
+        };
+    @endphp
+
 <div>
     <div class="mb-6">
         <a href="{{ route('manager.laporanKedatanganBahanBaku') }}" class="group inline-flex items-center gap-2 text-gray-400 hover:text-red-600 transition">
@@ -29,8 +63,8 @@
                 <tr>
                     <th class="border p-2 w-[20px]">No</th>
                     <th class="border p-2 w-[200px]">Nama Bahan Baku</th>
-                    <th class="border p-2 w-[20px]">Disetujui</th>
                     <th class="border p-2 w-[50px]">Tanggal Kedatangan</th>
+                    <th class="border p-2 w-[20px]">Disetujui</th>
                     <th class="border p-2 w-[20px]">Jumlah Kedatangan</th>
                     <th class="border p-2 w-[20px]">UOM</th>
                     <th class="border p-2 w-[150px]">Link Invoice</th>
@@ -40,37 +74,45 @@
                 </tr>
             </thead>
             <tbody id="items">
-                @foreach ( $kedatanganBahanBakuDetail as $no => $detail )
+                @foreach ($kedatanganBahanBakuDetail as $no => $detail)
                     @php
                         $item = $inventori->firstWhere('id', $detail->id_inventori);
                         $reqDetail = $permintaanBahanBakuDetail->firstWhere('id_inventori', $detail->id_inventori);
+                        $uomId = $item?->id_uom ?? ($item?->uom?->id ?? null);
+                        $allowDecimal = $isDecimalUom($uomId);
                     @endphp
                     <tr class="item-row text-[#565725] text-center">
-                        <td class="border text-center w-[20px]">{{++$no}}</td>
+                        <td class="border text-center w-[20px]">{{ ++$no }}</td>
                         <td class="border p-2 w-[200px]">
                             <select name="id_inventori[]" class="select-bahan w-full text-sm p-2 border rounded focus:ring-green-500 focus:border-green-500" required onchange="updateUOM(this)" readonly>
-                                @foreach ($inventori as $item)
-                                    @if ($detail->id_inventori == $item->id)
-                                        <option selected value="{{ $item->id }}" data-uom="{{ $item->uom->nama_uom }}">
-                                            {{ $item->nama_barang }}
+                                @foreach ($inventori as $invItem)
+                                    @if ($detail->id_inventori == $invItem->id)
+                                        <option selected value="{{ $invItem->id }}" data-uom="{{ $invItem->uom?->nama_uom ?? '' }}">
+                                            {{ $invItem->nama_barang }}
                                         </option>
                                     @endif
                                 @endforeach
                             </select>
                         </td>
                         <td class="border p-2 w-[20px]">
-                            {{ $reqDetail->qty_approve }}
-                        </td>
-                        <td class="border p-2 w-[20px]">
                             <div class="relative max-w-sm">
-                                <input autocomplete="off" value="{{ $detail->tgl_kedatangan ? \Carbon\Carbon::parse($detail->tgl_kedatangan)->format('Y-m-d') : '' }}" name="tgl_kedatangan[]" type="date" placeholder=""  class="w-full text-sm border rounded-lg px-3 py-2 pr-10 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500">
+                                <input autocomplete="off" value="{{ $detail->tgl_kedatangan ? \Carbon\Carbon::parse($detail->tgl_kedatangan)->format('Y-m-d') : '' }}" name="tgl_kedatangan[]" type="date" placeholder="" class="w-full text-sm border rounded-lg px-3 py-2 pr-10 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500">
                             </div>
                         </td>
                         <td class="border p-2 w-[20px]">
-                            <input type="number" step="any" value="{{ $detail->qty_kedatangan }}" name="qty_kedatangan[]" class="w-full text-sm text-[#565725] p-2 border rounded focus:ring-green-500 focus:border-green-500">
+                            {{ $formatQtyByUom($reqDetail?->qty_approve, $uomId) }}
+                        </td>
+                        <td class="border p-2 w-[20px]">
+                            <input
+                                type="number"
+                                step="{{ $allowDecimal ? 'any' : '1' }}"
+                                value="{{ $formatInputQtyByUom($detail->qty_kedatangan, $uomId) }}"
+                                name="qty_kedatangan[]"
+                                class="w-full text-sm text-[#565725] p-2 border rounded focus:ring-green-500 focus:border-green-500"
+                            >
                         </td>
                         <td class="border p-2 text-center text-[#565725] w-[20px]">
-                            {{ $item->uom->nama_uom }}
+                            {{ $item?->uom?->nama_uom ?? '-' }}
                         </td>
                         <td class="border p-2 w-[150px]">
                             <input type="text" value="{{ $detail->lampiran_kedatangan }}" name="lampiran_kedatangan[]" class="w-full text-sm text-[#565725] p-2 border rounded focus:ring-green-500 focus:border-green-500">
@@ -79,10 +121,10 @@
                             <input type="text" value="{{ $detail->keterangan_manager }}" name="keterangan_manager[]" class="w-full text-sm text-[#565725] p-2 border rounded focus:ring-green-500 focus:border-green-500">
                         </td>
                         <td class="border p-2 w-[100px]">
-                            {{ $detail->status_finance }}
+                            {{ $detail->status ?? '-' }}
                         </td>
                         <td class="border p-2 w-[100px]">
-                            {{ $detail->confirm_finance ?? '-' }}
+                            {{ $detail->confirm ?? '-' }}
                         </td>
                     </tr>
                 @endforeach

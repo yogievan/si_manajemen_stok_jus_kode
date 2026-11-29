@@ -1,10 +1,9 @@
 @extends('layout.dashboard')
-@section('web_title', 'Finance Pengaturan')
+@section('web_title', 'Inventory Control Pengaturan')
 @section('menu')
-    @include('layout.menu.finance')
+    @include('layout.menu.inventoryControl')
 @endsection
 @section('name_page', 'Pengaturan Daftar Menu')
-@section('content')
     @php
         $inventoriList = collect($inventori ?? []);
         $detailResepList = collect($detailResep ?? []);
@@ -35,7 +34,7 @@
                     </div>
 
                     <div class="p-4 space-y-4">
-                        <form action="{{ route('finance.pengaturanMenu.tambah') }}" method="POST" class="grid grid-cols-1 gap-4">
+                        <form action="{{ route('inventoryControl.pengaturanMenu.tambah') }}" method="POST" class="grid grid-cols-1 gap-4">
                             @csrf
 
                             <div class="grid grid-cols-1 gap-2">
@@ -165,7 +164,7 @@
                                             </button>
                                         </div>
                                         <div>
-                                            <a href="{{ route('finance.pengaturanMenu.hapus', $item->id) }}" data-confirm-delete="true">
+                                            <a href="{{ route('inventoryControl.pengaturanMenu.hapus', $item->id) }}" data-confirm-delete="true">
                                                 <button class="bg-red-600 hover:bg-red-800 p-2 rounded-md text-white" window="Hapus Bahan Baku">
                                                     <i class="fas fa-trash text-[16px]"></i>
                                                 </button>
@@ -200,7 +199,7 @@
                     </div>
 
                     <div class="p-2">
-                        <form action="{{ route('finance.pengaturanMenu.tambahResepMenu') }}" method="POST" class="item-row grid grid-cols-1 gap-4">
+                        <form action="{{ route('inventoryControl.pengaturanMenu.tambahResepMenu') }}" method="POST" class="item-row grid grid-cols-1 gap-4">
                             @csrf
                             <input type="hidden" name="id_menu" id="resep-id-menu">
                             <div id="list-bahan" class="space-y-2">
@@ -230,7 +229,7 @@
                             </button>
                             <button type="submit" class="mt-5">
                                 <div class="bg-green-600 hover:bg-green-800 p-2 rounded-md text-white w-full text-center">
-                                    <i class="fas fa-plus-circle text-[16px]"></i> Simpan Resep
+                                    <i class="fas fa-save text-[16px]"></i> Simpan Resep
                                 </div>
                             </button>
                         </form>

@@ -19,8 +19,8 @@ return new class extends Migration
             $table->decimal('qty_kedatangan', 11, 2)->nullable();
             $table->string('lampiran_kedatangan')->nullable();
             $table->string('keterangan_manager')->nullable();
-            $table->string('status_finance')->nullable();
-            $table->string('confirm_finance')->nullable();
+            $table->string('status')->nullable();
+            $table->string('confirm')->nullable();
             $table->timestamps();
         });
     }

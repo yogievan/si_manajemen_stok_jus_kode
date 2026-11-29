@@ -14,20 +14,21 @@ use App\Models\kedatanganBahanBaku;
 use App\Models\kedatanganBahanBakuDetail;
 use App\Models\laporanStokHarian;
 use App\Models\laporanStokHarianDetail;
+use App\Models\laporanPenjualanHarian;
 use App\Models\KategoriMenu;
 use App\Models\menu;
 use App\Models\resepMenuDetail;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 
-class financeController extends Controller
+class inventoryControlController extends Controller
 {
-    public function dashboardFinance()
+    public function dashboardInventoryControl()
     {
-        return view('finance.dasboard');
+        return view('inventoryControl.dasboard');
     }
 
-    public function inventoriFinance()
+    public function inventoriInventoryControl()
     {
         $inventori = inventori::orderBy('id_kategori', 'asc')->orderBy('id', 'asc')->get();
         $kategori = Kategori::all();
@@ -40,9 +41,9 @@ class financeController extends Controller
             6 => 'bg-red-600 text-white',
         ];
         $uom = uom::all();
-        return view('finance.inventori',compact('kategori', 'colorMap', 'inventori', 'uom'));
+        return view('inventoryControl.inventori',compact('kategori', 'colorMap', 'inventori', 'uom'));
     }
-    public function tambahInventoriFinance(Request $request)
+    public function tambahInventoriInventoryControl(Request $request)
     {
         $request->validate([
             'nama_barang' => 'required|string|max:255',
@@ -65,9 +66,9 @@ class financeController extends Controller
             'id_uom' => $request->id_uom,
         ]);
         Alert::toast('Bahan Baku Berhasil ditambahakan!','success');
-        return redirect()->route('finance.inventori');
+        return redirect()->route('inventoryControl.inventori');
     }
-    public function editInventoriFinance(Request $request)
+    public function editInventoriInventoryControl(Request $request)
     {
         $request->validate([
             'nama_barang' => 'required|string|max:255',
@@ -93,42 +94,42 @@ class financeController extends Controller
         ]);
 
         Alert::toast('Bahan Baku Berhasil diperbarui','success');
-        return redirect()->route('finance.inventori');
+        return redirect()->route('inventoryControl.inventori');
     }
-    public function hapusInventoriFinance($id)
+    public function hapusInventoriInventoryControl($id)
     {
         $inventori = inventori::findOrFail($id);
         $inventori->delete();
         Alert::toast('Bahan Baku Berhasil dihapus!','success');
-        return redirect()->route('finance.inventori');
+        return redirect()->route('inventoryControl.inventori');
     }
 
-    public function laporanPermintaanBahanBakuFinance()
+    public function laporanPermintaanBahanBakuInventoryControl()
     {
         $permintaanBahanBaku = permintaanBahanBaku::orderBy('id', 'desc')->get();
-        return view('finance.laporanPermintaanBahanBaku', compact('permintaanBahanBaku'));
+        return view('inventoryControl.laporanPermintaanBahanBaku', compact('permintaanBahanBaku'));
     }
-    public function detailLaporanPermintaanBahanBakuFinance($id)
+    public function detailLaporanPermintaanBahanBakuInventoryControl($id)
     {
         $uom = uom::all();
         $inventori = inventori::with('uom')->get();
         $permintaanBahanBaku = permintaanBahanBaku::findOrFail($id);
         $permintaanBahanBakuDetail = permintaanBahanBakuDetail::where('id_laporan_permintaan', $id)->get();
-        return view('finance.detailLaporanPermintaanBahanBaku', compact('permintaanBahanBaku', 'permintaanBahanBakuDetail', 'inventori', 'uom'));
+        return view('inventoryControl.detailLaporanPermintaanBahanBaku', compact('permintaanBahanBaku', 'permintaanBahanBakuDetail', 'inventori', 'uom'));
     }
-    public function validasiLaporanPermintaanBahanBakuFinance($id)
+    public function validasiLaporanPermintaanBahanBakuInventoryControl($id)
     {
         $uom = uom::all();
         $inventori = inventori::with('uom')->get();
         $permintaanBahanBaku = permintaanBahanBaku::findOrFail($id);
         $permintaanBahanBakuDetail = permintaanBahanBakuDetail::where('id_laporan_permintaan', $id)->get();
-        return view('finance.validasiLaporanPermintaanBahanBaku', compact('inventori', 'uom', 'permintaanBahanBaku', 'permintaanBahanBakuDetail'));
+        return view('inventoryControl.validasiLaporanPermintaanBahanBaku', compact('inventori', 'uom', 'permintaanBahanBaku', 'permintaanBahanBakuDetail'));
     }
-    public function simpanValidasiLaporanPermintaanBahanBakuFinance(Request $request, $id)
+    public function simpanValidasiLaporanPermintaanBahanBakuInventoryControl(Request $request, $id)
     {
         $request->validate([
-            'status_finance' => 'required|array',
-            'status_finance.*' => 'required',
+            'status' => 'required|array',
+            'status.*' => 'required',
             'qty_approve' => 'required|array',
             'qty_approve.*' => 'required|numeric|min:0',
         ]);
@@ -141,22 +142,22 @@ class financeController extends Controller
             $detail = PermintaanBahanBakuDetail::find($detailId);
             if ($detail) {
                 $detail->qty_approve = $request->qty_approve[$key];
-                $detail->status_finance = $request->status_finance[$key];
-                $detail->keterangan_finance = $request->keterangan_finance[$key] ?? null;
+                $detail->status = $request->status[$key];
+                $detail->keterangan_purchasing = $request->keterangan_purchasing[$key] ?? null;
                 $detail->save();
             }
 
         }
         Alert::toast('Validasi Pengajuan Permintaan Bahan Baku Berhasil!','success');
-        return redirect()->route('finance.laporanPermintaanBahanBaku');
+        return redirect()->route('inventoryControl.laporanPermintaanBahanBaku');
     }
 
-    public function laporanKedatanganBahanBakuFinance()
+    public function laporanKedatanganBahanBakuInventoryControl()
     {
         $kedatanganBahanBaku = kedatanganBahanBaku::orderBy('id', 'desc')->get();
-        return view('finance.laporanKedatanganBahanBaku', compact('kedatanganBahanBaku'));
+        return view('inventoryControl.laporanKedatanganBahanBaku', compact('kedatanganBahanBaku'));
     }
-    public function detailLaporanKedatanganBahanBakuFinance($id)
+    public function detailLaporanKedatanganBahanBakuInventoryControl($id)
     {
        $uom = uom::all();
         $inventori = Inventori::with('uom')->get();
@@ -164,9 +165,9 @@ class financeController extends Controller
         $kedatanganBahanBakuDetail = kedatanganBahanBakuDetail::where('id_laporan_kedatangan', $id)->get();
         $permintaanBahanBaku = permintaanBahanBaku::findOrFail($kedatanganBahanBaku->id_request);
         $permintaanBahanBakuDetail = permintaanBahanBakuDetail::where('id_laporan_permintaan', $kedatanganBahanBaku->id_request)->get();
-        return view('finance.detailLaporanKedatanganBahanBaku', compact('inventori', 'uom', 'kedatanganBahanBaku', 'kedatanganBahanBakuDetail', 'permintaanBahanBaku', 'permintaanBahanBakuDetail'));
+        return view('inventoryControl.detailLaporanKedatanganBahanBaku', compact('inventori', 'uom', 'kedatanganBahanBaku', 'kedatanganBahanBakuDetail', 'permintaanBahanBaku', 'permintaanBahanBakuDetail'));
     }
-    public function validasiLaporanKedatanganBahanBakuFinance($id)
+    public function validasiLaporanKedatanganBahanBakuInventoryControl($id)
     {
         $uom = uom::all();
         $inventori = inventori::with('uom')->get();
@@ -174,16 +175,16 @@ class financeController extends Controller
         $kedatanganBahanBakuDetail = kedatanganBahanBakuDetail::where('id_laporan_kedatangan', $id)->get();
         $permintaanBahanBaku = permintaanBahanBaku::findOrFail($kedatanganBahanBaku->id_request);
         $permintaanBahanBakuDetail = permintaanBahanBakuDetail::where('id_laporan_permintaan', $kedatanganBahanBaku->id_request)->get();
-        return view('finance.validasiLaporanKedatanganBahanBaku', compact('inventori', 'uom', 'kedatanganBahanBaku', 'kedatanganBahanBakuDetail', 'permintaanBahanBaku', 'permintaanBahanBakuDetail'));
+        return view('inventoryControl.validasiLaporanKedatanganBahanBaku', compact('inventori', 'uom', 'kedatanganBahanBaku', 'kedatanganBahanBakuDetail', 'permintaanBahanBaku', 'permintaanBahanBakuDetail'));
     }
-    public function simpanValidasiLaporanKedatanganBahanBakuFinance(Request $request, $id)
+    public function simpanValidasiLaporanKedatanganBahanBakuInventoryControl(Request $request, $id)
     {
         $request->validate([
             'id_detail' => 'required|array',
-            'status_finance' => 'required|array',
-            'status_finance.*' => 'required|string',
-            'confirm_finance' => 'nullable|array',
-            'confirm_finance.*' => 'nullable|string',
+            'status' => 'required|array',
+            'status.*' => 'required|string',
+            'confirm' => 'nullable|array',
+            'confirm.*' => 'nullable|string',
         ]);
         $kedatanganBahanBaku = kedatanganBahanBaku::findOrFail($id);
         $kedatanganBahanBaku->update([
@@ -193,32 +194,30 @@ class financeController extends Controller
         foreach ($request->id_detail as $key => $detailId) {
             $detail = kedatanganBahanBakuDetail::find($detailId);
             if ($detail) {
-                $detail->status_finance = $request->status_finance[$key];
-                $detail->confirm_finance = $request->confirm_finance[$key] ?? null;
+                $detail->status = $request->status[$key];
+                $detail->confirm = $request->confirm[$key] ?? null;
                 $detail->save();
             }
         }
         Alert::toast('Validasi Laporan Kedatangan Bahan Baku Berhasil!','success');
-        return redirect()->route('finance.laporanKedatanganBahanBaku');
+        return redirect()->route('inventoryControl.laporanKedatanganBahanBaku');
     }
-    public function laporanStokHarianFinance()
+    public function laporanStokHarianInventoryControl()
     {
         $laporanStokHarian = laporanStokHarian::orderBy('id', 'desc')->get();
-        return view('finance.laporanStokHarian', compact('laporanStokHarian'));
+        return view('inventoryControl.laporanStokHarian', compact('laporanStokHarian'));
     }
-    public function tambahLaporanStokHarianFinance(request $request)
+    public function tambahLaporanStokHarianInventoryControl(request $request)
     {
         $laporanStokHarian = laporanStokHarian::orderBy('id', 'desc')->get();
         laporanStokHarian::create([
             'bulan' => $request->bulan,
             'tahun' => $request->tahun,
-            'status_manager' => 'Pending',
-            'confirm_finance' => 'Pending',
         ]);
         Alert::toast('Laporan Stok Harian Berhasil ditambahkan!','success');
-        return redirect()->route('finance.laporanStokHarian');
+        return redirect()->route('inventoryControl.laporanStokHarian');
     }
-    public function detailLaporanStokHarianFinance($id)
+    public function detailLaporanStokHarianInventoryControl($id)
     {
         $laporanStokHarian = laporanStokHarian::findOrFail($id);
         $dataKedatangan = kedatanganBahanBakuDetail::whereMonth('tgl_kedatangan', $laporanStokHarian->bulan)
@@ -263,28 +262,64 @@ class financeController extends Controller
         $uom = uom::all();
         $jumlahHari = \Carbon\Carbon::createFromDate($laporanStokHarian->tahun, $laporanStokHarian->bulan, 1)->daysInMonth;
 
-        return view('finance.detailLaporanStokHarian', compact('laporanStokHarian','inventori','kategori','colorMap','uom','jumlahHari','dataStok','dataKedatangan'
+        return view('inventoryControl.detailLaporanStokHarian', compact('laporanStokHarian','inventori','kategori','colorMap','uom','jumlahHari','dataStok','dataKedatangan'
         ));
     }
 
-    public function laporanPenjualanHarianFinance()
+    public function laporanPenjualanHarianInventoryControl()
     {
-        return view('finance.laporanPenjualanHarian');
-    }
-    public function laporanStokOpnameFinance()
-    {
-        return view('finance.laporanStokOpname');
+        $laporanPenjualanHarian = laporanPenjualanHarian::orderBy('id', 'desc')->get();
+        $kategoriMenu = KategoriMenu::all();
+        return view('inventoryControl.laporanPenjualanHarian', compact('laporanPenjualanHarian', 'kategoriMenu'));
     }
 
-    public function pengaturanKategoriUom()
+    public function tambahLaporanPenjualanHarianInventoryControl()
     {
-        $kategoriUom = uom::all();
-        return view('finance.pengaturanKategoriUom', compact('kategoriUom'));
+        return view('inventoryControl.tambahLaporanPenjualanHarian');
+    }
+
+    public function laporanStokOpnameInventoryControl()
+    {
+        return view('inventoryControl.laporanStokOpname');
     }
     public function pengaturanKategoriMenu()
     {
         $kategoriMenu = KategoriMenu::all();
-        return view('finance.pengaturanKategoriMenu', compact('kategoriMenu'));
+        return view('inventoryControl.pengaturanKategoriMenu', compact('kategoriMenu'));
+    }
+    public function tambahKategoriMenu(Request $request)
+    {
+        $request->validate([
+            'nama_kategori' => 'required|string|max:255',
+        ]);
+
+        KategoriMenu::create([
+            'nama_kategori' => $request->nama_kategori,
+        ]);
+
+        Alert::toast('Kategori Menu Berhasil ditambahakan!','success');
+        return redirect()->route('inventoryControl.pengaturanKategoriMenu');
+    }
+    public function ubahKategoriMenu(Request $request, $id)
+    {
+        $request->validate([
+            'nama_kategori' => 'required|string|max:255',
+        ]);
+
+        $kategoriMenu = KategoriMenu::findOrFail($id);
+        $kategoriMenu->update([
+            'nama_kategori' => $request->nama_kategori,
+        ]);
+
+        Alert::toast('Kategori Menu Berhasil diperbarui!','success');
+        return redirect()->route('inventoryControl.pengaturanKategoriMenu');
+    }
+    public function hapusKategoriMenu($id)
+    {
+        $kategoriMenu = KategoriMenu::findOrFail($id);
+        $kategoriMenu->delete();
+        Alert::toast('Kategori Menu Berhasil dihapus!','success');
+        return redirect()->route('inventoryControl.pengaturanKategoriMenu');
     }
 
     public function pengaturanMenu()
@@ -294,7 +329,7 @@ class financeController extends Controller
         $inventori = inventori::all();
         $detailResep = resepMenuDetail::all();
         $uom = uom::all();
-        return view('finance.pengaturanDaftarMenu', compact('menu', 'kategoriMenu', 'inventori', 'detailResep', 'uom'));
+        return view('inventoryControl.pengaturanDaftarMenu', compact('menu', 'kategoriMenu', 'inventori', 'detailResep', 'uom'));
     }
     public function tambahMenu(Request $request)
     {
@@ -309,14 +344,14 @@ class financeController extends Controller
         ]);
 
         Alert::toast('Menu Berhasil ditambahakan!','success');
-        return redirect()->route('finance.pengaturanMenu');
+        return redirect()->route('inventoryControl.pengaturanMenu');
     }
     public function hapusMenu($id)
     {
         $menu = menu::findOrFail($id);
         $menu->delete();
         Alert::toast('Menu Berhasil dihapus!','success');
-        return redirect()->route('finance.pengaturanMenu');
+        return redirect()->route('inventoryControl.pengaturanMenu');
     }
 
     public function tambahResepMenu(Request $request)

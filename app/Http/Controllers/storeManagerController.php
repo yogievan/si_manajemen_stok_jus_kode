@@ -18,7 +18,7 @@ use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 
 
-class managerController extends Controller
+class storeManagerController extends Controller
 {
     public function dashboardManager()
     {
@@ -80,7 +80,7 @@ class managerController extends Controller
                 'id_inventori' => $inventori,
                 'qty_request' => $request->qty_request[$key],
                 'keterangan_manager' => $request->keterangan_manager[$key],
-                'status_finance' => 'Pending',
+                'status' => 'Pending',
             ]);
         }
         Alert::toast('Laporan Pengajuan Bahan Baku Berhasil di tambahakan!','success');
@@ -159,28 +159,48 @@ class managerController extends Controller
     {
         $request->validate([
             'id_inventori' => 'required|array',
+            'id_inventori.*' => 'required|exists:inventori,id',
             'qty_kedatangan' => 'nullable|array',
+            'qty_kedatangan.*' => 'nullable|numeric|min:0',
             'lampiran_kedatangan' => 'nullable|array',
             'keterangan_manager' => 'nullable|array',
             'tgl_kedatangan' => 'nullable|array',
             'tgl_kedatangan.*' => 'nullable|date',
         ]);
-        $laporanKedatanganBahanBaku = kedatanganBahanBaku::create([
-            'id_request' => $id,
-        ]);
-        foreach($request->id_inventori as $key => $inventori){
-            kedatanganBahanBakuDetail::create([
-                'id_laporan_kedatangan' => $laporanKedatanganBahanBaku->id,
-                'id_inventori' => $inventori,
-                'tgl_kedatangan' => !empty($request->tgl_kedatangan[$key]) ? Carbon::parse($request->tgl_kedatangan[$key])->setTimeFrom(Carbon::now()) : null,
-                'qty_kedatangan' => $request->qty_kedatangan[$key] ?? 0,
-                'lampiran_kedatangan' => $request->lampiran_kedatangan[$key] ?? null,
-                'keterangan_manager' => $request->keterangan_manager[$key] ?? null,
-                'status_finance' => 'Pending',
-            ]);
+
+        try {
+            DB::transaction(function () use ($request, $id) {
+                $laporanKedatanganBahanBaku = kedatanganBahanBaku::create([
+                    'id_request' => $id,
+                ]);
+
+                foreach ($request->id_inventori as $key => $idInventori) {
+                    $qtyKedatangan = (float) ($request->qty_kedatangan[$key] ?? 0);
+
+                    kedatanganBahanBakuDetail::create([
+                        'id_laporan_kedatangan' => $laporanKedatanganBahanBaku->id,
+                        'id_inventori' => $idInventori,
+                        'tgl_kedatangan' => !empty($request->tgl_kedatangan[$key])
+                            ? Carbon::parse($request->tgl_kedatangan[$key])->setTimeFrom(Carbon::now())
+                            : null,
+                        'qty_kedatangan' => $qtyKedatangan,
+                        'lampiran_kedatangan' => $request->lampiran_kedatangan[$key] ?? null,
+                        'keterangan_manager' => $request->keterangan_manager[$key] ?? null,
+                        'status' => 'Pending',
+                    ]);
+
+                    if ($qtyKedatangan > 0) {
+                        Inventori::where('id', $idInventori)->increment('stok', $qtyKedatangan);
+                    }
+                }
+            });
+
+            Alert::toast('Laporan Kedatangan Bahan Baku Berhasil di tambahakan!', 'success');
+            return redirect()->route('manager.laporanKedatanganBahanBaku');
+        } catch (\Throwable $e) {
+            Alert::toast('Gagal menyimpan laporan kedatangan bahan baku!', 'error');
+            return redirect()->back()->withInput();
         }
-        Alert::toast('Laporan Kedatangan Bahan Baku Berhasil di tambahakan!','success');
-        return redirect()->route('manager.laporanKedatanganBahanBaku');
     }
 
     public function editLaporanKedatanganBahanBakuManager($id)
@@ -225,7 +245,7 @@ class managerController extends Controller
                 'qty_kedatangan' => $qty_baru,
                 'lampiran_kedatangan' => $request->lampiran_kedatangan[$key] ?? null,
                 'keterangan_manager' => $request->keterangan_manager[$key] ?? null,
-                'status_finance' => 'Pending',
+                'status' => 'Pending',
             ]);
             $inventoriBaru = Inventori::find($id_inv);
             if ($inventoriBaru) {
