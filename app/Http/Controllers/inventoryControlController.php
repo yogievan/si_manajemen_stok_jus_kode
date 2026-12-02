@@ -16,6 +16,8 @@ use App\Models\laporanStokHarian;
 use App\Models\laporanStokHarianDetail;
 use App\Models\laporanPenjualanHarian;
 use App\Models\laporanPenjualanHarianDetail;
+use App\Models\LaporanStokOpname;
+use App\Models\LaporanStokOpnameDetail;
 use App\Models\kategoriMenu;
 use App\Models\menu;
 use App\Models\resepMenuDetail;
@@ -107,7 +109,7 @@ class inventoryControlController extends Controller
 
     public function laporanPermintaanBahanBakuInventoryControl()
     {
-        $permintaanBahanBaku = permintaanBahanBaku::orderBy('id', 'desc')->get();
+        $permintaanBahanBaku = permintaanBahanBaku::orderBy('id', 'desc')->paginate(15);
         return view('inventoryControl.laporanPermintaanBahanBaku', compact('permintaanBahanBaku'));
     }
     public function detailLaporanPermintaanBahanBakuInventoryControl($id)
@@ -155,7 +157,7 @@ class inventoryControlController extends Controller
 
     public function laporanKedatanganBahanBakuInventoryControl()
     {
-        $kedatanganBahanBaku = kedatanganBahanBaku::orderBy('id', 'desc')->get();
+        $kedatanganBahanBaku = kedatanganBahanBaku::orderBy('id', 'desc')->paginate(15);
         return view('inventoryControl.laporanKedatanganBahanBaku', compact('kedatanganBahanBaku'));
     }
     public function detailLaporanKedatanganBahanBakuInventoryControl($id)
@@ -205,7 +207,7 @@ class inventoryControlController extends Controller
     }
     public function laporanStokHarianInventoryControl()
     {
-        $laporanStokHarian = laporanStokHarian::orderBy('id', 'desc')->get();
+        $laporanStokHarian = laporanStokHarian::orderBy('id', 'desc')->paginate(12);
         return view('inventoryControl.laporanStokHarian', compact('laporanStokHarian'));
     }
     public function tambahLaporanStokHarianInventoryControl(request $request)
@@ -280,7 +282,7 @@ class inventoryControlController extends Controller
         $laporanPenjualanHarian = laporanPenjualanHarian::with('details.menu')
         ->orderBy('tgl_laporan_penjualan', 'desc')
         ->orderBy('id', 'desc')
-        ->get();
+        ->paginate(30);
         $kategoriMenu = kategoriMenu::all();
         return view('inventoryControl.laporanPenjualanHarian', compact('laporanPenjualanHarian', 'kategoriMenu'));
     }
@@ -421,7 +423,7 @@ class inventoryControlController extends Controller
         });
 
         Alert::toast('Laporan Penjualan Harian Berhasil dihapus!', 'success');
-        return redirect()->route('inventoryControl.laporanPenjualanHarian');
+        return redirect()->route('inventoryControl.laporanStokHarian');
     } catch (\Throwable $e) {
         Alert::toast('Gagal menghapus laporan: ' . $e->getMessage(), 'error');
         return redirect()->back();
@@ -430,8 +432,38 @@ class inventoryControlController extends Controller
 
     public function laporanStokOpnameInventoryControl()
     {
-        return view('inventoryControl.laporanStokOpname');
+        $laporanStokOpname = LaporanStokOpname::orderBy('tgl_laporan_stok_opname', 'desc')->get();
+        return view('inventoryControl.laporanStokOpname', compact('laporanStokOpname'));
     }
+
+    public function tambahLaporanStokOpnameInventorycontrol(Request $request)
+    {
+        $request->validate([
+            'tgl_laporan_stok_opname' => ['required', 'string'],
+        ], [
+            'tgl_laporan_stok_opname.required' => 'Tanggal laporan stok opname wajib diisi.',
+        ]);
+
+        try {
+            $rawDate = trim($request->tgl_laporan_stok_opname);
+            $tgl = preg_match('/^\d{2}-\d{2}-\d{4}$/', $rawDate)
+                ? Carbon::createFromFormat('d-m-Y', $rawDate)->format('Y-m-d')
+                : Carbon::parse($rawDate)->format('Y-m-d');
+
+            LaporanStokOpname::create([
+                'tgl_laporan_stok_opname' => $tgl,
+                'status'                  => 'pending',
+            ]);
+
+            Alert::toast('Laporan Stok Opname Berhasil ditambahkan!', 'success');
+            return redirect()->route('inventoryControl.laporanStokOpname');
+        } catch (\Throwable $e) {
+            Alert::toast('Gagal menyimpan laporan stok opname: ' . $e->getMessage(), 'error');
+            return redirect()->back()->withInput();
+        }
+    }
+
+
     public function pengaturanKategoriMenu()
     {
         $kategoriMenu = kategoriMenu::all();

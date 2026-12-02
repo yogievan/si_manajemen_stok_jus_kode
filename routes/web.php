@@ -28,7 +28,7 @@ Route::get('/inventoryControl/laporankedatanganbahanbaku/validasi/{id}', [App\Ht
 Route::put('/inventoryControl/laporankedatanganbahanbaku/validasi/{id}/simpan', [App\Http\Controllers\inventoryControlController::class, 'simpanValidasiLaporanKedatanganBahanBakuInventoryControl'])->name('inventoryControl.laporanKedatanganBahanBaku.validasi.simpan');
 
 Route::get('/inventoryControl/laporanpenjualanharian', [App\Http\Controllers\inventoryControlController::class, 'laporanPenjualanHarianInventoryControl'])->name('inventoryControl.laporanPenjualanHarian');
-route::get('/inventoryControl/laporanpenjualanharian/detail/{id}', [App\Http\Controllers\inventoryControlController::class, 'detailLaporanPenjualanHarianInventoryControl'])->name('inventoryControl.laporanPenjualanHarian.detail');
+Route::get('/inventoryControl/laporanpenjualanharian/detail/{id}', [App\Http\Controllers\inventoryControlController::class, 'detailLaporanPenjualanHarianInventoryControl'])->name('inventoryControl.laporanPenjualanHarian.detail');
 Route::get('/inventoryControl/laporanpenjualanharian/tambah', [App\Http\Controllers\inventoryControlController::class, 'tambahLaporanPenjualanHarianInventoryControl'])->name('inventoryControl.laporanPenjualanHarian.tambah');
 Route::post('/inventoryControl/laporanpenjualanharian/tambah/simpan', [App\Http\Controllers\inventoryControlController::class, 'simpanTambahLaporanPenjualanHarianInventoryControl'])->name('inventoryControl.laporanPenjualanHarian.simpan');
 Route::get('/inventoryControl/laporanpenjualanharian/edit/{id}', [App\Http\Controllers\inventoryControlController::class, 'editLaporanPenjualanHarianInventoryControl'])->name('inventoryControl.laporanPenjualanHarian.edit');
@@ -40,7 +40,12 @@ Route::post('/inventoryControl/laporanStokHarian/tambah', [App\Http\Controllers\
 Route::get('/inventoryControl/laporanstokharian/detail/{id}', [App\Http\Controllers\inventoryControlController::class, 'detailLaporanStokHarianInventoryControl'])->name('inventoryControl.laporanStokHarian.detail');
 Route::delete('/inventoryControl/laporanstokharian/hapus/{id}', [App\Http\Controllers\inventoryControlController::class, 'hapusLaporanStokHarianInventoryControl'])->name('inventoryControl.laporanStokHarian.hapus');
 
-Route::get('/inventoryControl/laporanStokOpname', [App\Http\Controllers\inventoryControlController::class, 'laporanStokOpnameInventorycontrol'])->name('inventorycontrol.laporanStokOpname');
+Route::get('/inventoryControl/laporanstokopname', [App\Http\Controllers\inventoryControlController::class, 'laporanStokOpnameInventorycontrol'])->name('inventoryControl.laporanStokOpname');
+Route::post('/inventoryControl/laporanstokopname/tambah', [App\Http\Controllers\inventoryControlController::class, 'tambahLaporanStokOpnameInventorycontrol'])->name('inventoryControl.laporanStokOpname.tambah');
+Route::get('/inventoryControl/laporanstokopname/detail/{id}', [App\Http\Controllers\inventoryControlController::class, 'detailLaporanStokOpnameInventorycontrol'])->name('inventoryControl.laporanStokOpname.detail');
+Route::get('/inventoryControl/laporanstokopname/edit/{id}', [App\Http\Controllers\inventoryControlController::class, 'editLaporanStokOpnameInventorycontrol'])->name('inventoryControl.laporanStokOpname.edit');
+Route::put('/inventoryControl/laporanstokopname/edit/{id}/simpan', [App\Http\Controllers\inventoryControlController::class, 'simpanEditLaporanStokOpnameInventorycontrol'])->name('inventoryControl.laporanStokOpname.update');
+Route::delete('/inventoryControl/laporanstokopname/hapus/{id}', [App\Http\Controllers\inventoryControlController::class, 'hapusLaporanStokOpnameInventorycontrol'])->name('inventoryControl.laporanStokOpname.hapus');
 
 Route::get('/inventoryControl/pengaturan/kategoriMenu', [App\Http\Controllers\inventoryControlController::class, 'pengaturanKategoriMenu'])->name('inventoryControl.pengaturanKategoriMenu');
 Route::post('/inventoryControl/pengaturan/kategoriMenu/tambah', [App\Http\Controllers\inventoryControlController::class, 'tambahKategoriMenu'])->name('inventoryControl.pengaturanKategoriMenu.tambah');

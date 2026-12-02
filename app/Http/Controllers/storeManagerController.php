@@ -47,7 +47,7 @@ class storeManagerController extends Controller
 
     public function laporanPermintaanBahanBakuManager()
     {
-        $permintaanBahanBaku = permintaanBahanBaku::orderBy('id', 'desc')->get();
+        $permintaanBahanBaku = permintaanBahanBaku::orderBy('id', 'desc')->paginate(15);
         return view('manager.laporanPermintaanBahanBaku',compact('permintaanBahanBaku'));
     }
     public function detailLaporanPermintaanBahanBakuManager($id)
@@ -136,8 +136,8 @@ class storeManagerController extends Controller
 
     public function laporanKedatanganBahanBakuManager()
     {
-        $kedatanganBahanBaku = kedatanganBahanBaku::orderBy('id', 'desc')->get();
-        $permintaanBahanBaku = permintaanBahanBaku::orderBy('id', 'desc')->where('approved_at', '!=', null)->get();
+        $kedatanganBahanBaku = kedatanganBahanBaku::orderBy('id', 'desc')->paginate(10);
+        $permintaanBahanBaku = permintaanBahanBaku::orderBy('id', 'desc')->where('approved_at', '!=', null)->paginate(10);
         return view('manager.laporanKedatanganBahanBaku',compact('permintaanBahanBaku', 'kedatanganBahanBaku'));
     }
 
@@ -230,7 +230,7 @@ class storeManagerController extends Controller
         ]);
 
         $kedatanganBahanBaku = kedatanganBahanBaku::findOrFail($id);
-        $detailLama = kedatanganBahanBakuDetail::where('id_laporan_kedatangan', $id)->get();
+        $detailLama = kedatanganBahanBakuDetail::where('id_laporan_kedatangan', $id)->paginate(15);
         foreach ($detailLama as $lama) {
             $inventoriLama = Inventori::find($lama->id_inventori);
             if ($inventoriLama) {
@@ -298,7 +298,7 @@ class storeManagerController extends Controller
 
     public function laporanStokHarianManager()
     {
-        $laporanStokHarian = laporanStokHarian::orderBy('id', 'desc')->get();
+        $laporanStokHarian = laporanStokHarian::orderBy('id', 'desc')->paginate(12);
         return view('manager.laporanStokHarian', compact('laporanStokHarian'));
     }
     public function detailLaporanStokHarianManager($id)
@@ -977,7 +977,7 @@ class storeManagerController extends Controller
         $laporanPenjualanHarian = laporanPenjualanHarian::with('details.menu')
         ->orderBy('tgl_laporan_penjualan', 'desc')
         ->orderBy('id', 'desc')
-        ->get();
+        ->paginate(30);
         $kategoriMenu = kategoriMenu::all();
         return view('manager.laporanPenjualanHarian', compact('laporanPenjualanHarian', 'kategoriMenu'));
     }

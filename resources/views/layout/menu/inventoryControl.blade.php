@@ -36,7 +36,7 @@
         </a>
     </li>
     <li class="my-2">
-        <a href="{{ route('inventorycontrol.laporanStokOpname') }}" class="flex gap-3 p-2 rounded font-semibold hover:bg-[#acac56] {{ request()->routeIs('inventoryControl.laporanStokOpname*') ? 'bg-[#acac56]' : '' }}">
+        <a href="{{ route('inventoryControl.laporanStokOpname') }}" class="flex gap-3 p-2 rounded font-semibold hover:bg-[#acac56] {{ request()->routeIs('inventoryControl.laporanStokOpname*') ? 'bg-[#acac56]' : '' }}">
             <i class="fa fa-boxes my-auto text-white"></i>
             <p class="text-white">Laporan Stok Opname</p>
         </a>

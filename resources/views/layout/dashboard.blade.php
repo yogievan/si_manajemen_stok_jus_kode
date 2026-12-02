@@ -27,48 +27,47 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.3.0/flowbite.min.css" rel="stylesheet" />
 
     @stack('styles')
-
 </head>
-<body>
-    <div class="grid grid-cols-6 min-h-screen">
+<body class="bg-gray-100 font-sans min-h-screen flex flex-col">
+    <!-- WRAPPER UTAMA (SIDEBAR + CONTENT) -->
+    <div class="grid grid-cols-6 flex-1 lg:min-h-0">
 
         <!-- SIDEBAR -->
-        <aside class="h-screen sticky top-0 p-2 bg-[#565725] mr-1.5">
-            <div class="flex p-3 justify-center align-center">
+        <aside class="p-2 bg-[#565725] mr-1.5 lg:overflow-y-auto">
+            <div class="flex p-3 justify-center items-center">
                 <div class="flex-none">
-                    <img src="{{ asset('assets/logo/logo.jpg') }}" alt="icons" class="w-[70px] rounded-full shadow-md">
+                    <img src="{{ asset('assets/logo/logo.jpg') }}" alt="icons" class="w-[70px] h-[70px] object-cover rounded-full shadow-md">
                 </div>
-                <div class="w-64 flex-1 my-auto ml-2 font-bold text-[18px] text-white text-shadow-md">
+                <div class="flex-1 my-auto ml-2 font-bold text-[18px] text-white">
                     JUS KODE JOGJA
                 </div>
             </div>
 
-            <p class="mt-10 text-[#9e9e4e]">Menu</p>
-            <p class="mt-3 h-[2px] bg-[#9e9e4e] border-0"></p>
+            <p class="mt-6 text-[#9e9e4e] font-semibold">Menu</p>
+            <p class="mt-2 h-[2px] bg-[#9e9e4e] border-0"></p>
 
-            <div class="mt-5">
+            <div class="mt-4">
                 @yield('menu')
             </div>
-
         </aside>
 
         <!-- CONTENT -->
-        <div class="col-span-5 rounded-[15px] flex flex-col">
+        <div class="col-span-5 flex flex-col lg:overflow-hidden">
 
             <!-- TOP BAR -->
-            <div class="bg-white rounded-[15px] border min-h-15 m-1.5 p-1">
-                <div class="flex gap-2">
-                    <div class="flex-auto font-bold text-[#565725] ml-3 my-auto text-[20px]">
+            <div class="bg-white rounded-[15px] border min-h-15 m-1.5 px-3 py-2 shrink-0">
+                <div class="flex items-center gap-2">
+                    <div class="flex-auto font-bold text-[#565725] my-auto text-[20px]">
                         @yield('name_page')
                     </div>
 
-                    <div class="flex-none w-[300px] text-[#565725] m-auto">
+                    <div class="flex-none w-[300px] text-[#565725] my-auto">
                         <div class="grid grid-rows-2 text-right">
                             <div class="text-[14px] font-bold">
-                                Nama User Nama User Nama User
+                                Nama Pengguna
                             </div>
                             <div class="text-[10px]">
-                                Jabatan User
+                                Jabatan Pengguna
                             </div>
                         </div>
                     </div>
@@ -78,7 +77,7 @@
                     </div>
 
                     <div class="flex-none my-auto ml-2 border-l pl-3">
-                        <button class="bg-red-600 p-3 rounded-full text-white hover:bg-red-800 focus:ring-4 focus:ring-red-300"
+                        <button type="button" class="bg-red-600 p-3 rounded-full text-white hover:bg-red-800 focus:ring-4 focus:ring-red-300"
                             onclick="return confirm('Apakah kamu mau Logout?')">
                             <i class="fas fa-power-off w-[25px]"></i>
                         </button>
@@ -87,26 +86,25 @@
             </div>
 
             <!-- MAIN CONTENT -->
-            <main class="flex-1">
+            <main class="flex-1 lg:overflow-y-auto px-1.5 pb-1.5">
                 @yield('optional_content')
                 @yield('graph_content')
 
-                <div class="p-3 bg-white rounded-[15px] border min-h-screen m-1.5">
+                <div class="p-3 bg-white rounded-[15px] border h-full">
                     @yield('content')
-                </div>
-
-                <!-- FOOTER -->
-                <div class="mx-1.5 mt-3 bg-[#0F0F0F] rounded-t-[15px]">
-                    @php
-                        $year = date('Y');
-                    @endphp
-                    <footer class="text-center p-1 text-white">
-                        &copy; {{ $year }} Sistem Informasi Stock Management Jus Kode Jogja
-                    </footer>
                 </div>
             </main>
         </div>
     </div>
+
+    <!-- FOOTER (Membentang penuh di bagian bawah) -->
+    <footer class="bg-[#0F0F0F] text-center py-2 px-4 text-white text-sm shrink-0">
+        @php
+            $year = date('Y');
+        @endphp
+        &copy; {{ $year }} Sistem Informasi Stock Management Jus Kode Jogja
+    </footer>
+
     {{-- flowbite js --}}
     <script src="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.3.0/flowbite.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@9"></script>

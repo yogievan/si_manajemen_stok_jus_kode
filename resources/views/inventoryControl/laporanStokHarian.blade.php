@@ -117,4 +117,8 @@
             </table>
         </div>
     </div>
+    {{-- Paginasi --}}
+    <div class="mt-4">
+        {{ $laporanStokHarian->links() }}
+    </div>
 @endsection

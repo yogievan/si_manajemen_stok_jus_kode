@@ -62,6 +62,10 @@
                 </tbody>
             </table>
         </div>
+        {{-- Paginasi --}}
+        <div class="mt-4">
+            {{ $permintaanBahanBaku->links() }}
+        </div>
 
 
 
@@ -125,6 +129,10 @@
                     @endif
                 </tbody>
             </table>
+        </div>
+        {{-- Paginasi --}}
+        <div class="mt-4">
+            {{ $kedatanganBahanBaku->links() }}
         </div>
     </div>
 @endsection

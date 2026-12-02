@@ -16,7 +16,7 @@ return new class extends Migration
             $table->foreignId('id_menu')->constrained('menu')->onDelete('cascade');
             $table->foreignId('id_inventori')->constrained('inventori')->onDelete('cascade');
             $table->foreignId('id_uom')->references('id')->on('unit_of_measurement')->onDelete('cascade');
-            $table->decimal('qty', 10, 3);
+            $table->decimal('qty', 11, 3);
             $table->timestamps();
         });
     }
