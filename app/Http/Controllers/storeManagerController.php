@@ -14,6 +14,10 @@ use App\Models\kedatanganBahanBaku;
 use App\Models\kedatanganBahanBakuDetail;
 use App\Models\laporanStokHarian;
 use App\Models\laporanStokHarianDetail;
+use App\Models\laporanPenjualanHarian;
+use App\Models\kategoriMenu;
+use App\Models\laporanPenjualanHarianDetail;
+use App\Models\menu;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -970,8 +974,24 @@ class storeManagerController extends Controller
     }
     public function laporanPenjualanHarianManager()
     {
-        return view('manager.laporanPenjualanHarian');
+        $laporanPenjualanHarian = laporanPenjualanHarian::with('details.menu')
+        ->orderBy('tgl_laporan_penjualan', 'desc')
+        ->orderBy('id', 'desc')
+        ->get();
+        $kategoriMenu = kategoriMenu::all();
+        return view('manager.laporanPenjualanHarian', compact('laporanPenjualanHarian', 'kategoriMenu'));
     }
+
+    public function detailLaporanPenjualanHarianManager($id)
+    {
+        $laporanPenjualanHarian = laporanPenjualanHarian::with('details.menu')->findOrFail($id);
+        $menu = menu::with('kategori')->orderBy('id_kategori')->get();
+        $menuPerKategori = $menu->groupBy(function ($item) {
+            return $item->kategori?->nama_kategori ?? 'Tanpa Kategori';
+        });
+        return view('manager.detailLaporanPenjualanHarian', compact('laporanPenjualanHarian', 'menu', 'menuPerKategori'));
+    }
+
     public function laporanStokOpnameManager()
     {
         return view('manager.laporanStokOpname');

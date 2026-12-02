@@ -13,9 +13,7 @@ return new class extends Migration
     {
         Schema::create('laporan_penjualan_harian', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('id_menu')->constrained('menu')->onDelete('cascade');
             $table->date('tgl_laporan_penjualan');
-            $table->integer('jumlah_terjual')->default(0);
             $table->timestamps();
         });
     }

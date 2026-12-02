@@ -4,6 +4,8 @@
     @include('layout.menu.inventoryControl')
 @endsection
 @section('name_page', 'Pengaturan Daftar Menu')
+
+@section('content')
     @php
         $inventoriList = collect($inventori ?? []);
         $detailResepList = collect($detailResep ?? []);
@@ -13,7 +15,7 @@
 
     <div>
         <div class="mb-4">
-            <button class="bg-green-600 hover:bg-green-800 p-2 rounded-md text-white" data-modal-target="tambah_menu" data-modal-toggle="tambah_menu">
+            <button type="button" class="bg-green-600 hover:bg-green-800 p-2 rounded-md text-white" data-modal-target="tambah_menu" data-modal-toggle="tambah_menu">
                 <i class="fas fa-plus-circle text-[16px]"></i> Tambah Menu baru
             </button>
         </div>
@@ -62,16 +64,16 @@
             <table class="w-full text-sm text-left text-[#565725]">
                 <thead class="sticky top-0 z-30 bg-[#565725] text-white">
                     <tr>
-                        <th scope="col" class="px-2 py-1 font-semibold text-center w-[50px] border border-default">
+                        <th scope="col" class="px-3 py-2 font-semibold text-center w-[50px] border border-default">
                             No
                         </th>
-                        <th scope="col" class="px-2 py-1 font-semibold text-center w-auto border border-default">
+                        <th scope="col" class="px-3 py-2 font-semibold text-center w-auto border border-default">
                             Daftar Menu
                         </th>
-                        <th scope="col" class="px-2 py-1 font-semibold text-center w-[160px] border border-default">
+                        <th scope="col" class="px-3 py-2 font-semibold text-center w-[160px] border border-default">
                             Kategori Menu
                         </th>
-                        <th scope="col" class="px-2 py-1 font-semibold text-center w-[300px] border border-default">
+                        <th scope="col" class="px-3 py-2 font-semibold text-center w-[300px] border border-default">
                             Aksi
                         </th>
                     </tr>
@@ -80,16 +82,16 @@
                     @if ($menu->count() > 0)
                         @foreach ($menu as $no => $item)
                             <tr class="odd:bg-neutral-primary even:bg-neutral-secondary-soft border-b border-default text-[12px]">
-                                <th scope="row" class="px-2 py-1 font-medium text-heading whitespace-nowrap text-center">
+                                <th scope="row" class="px-3 py-2 font-medium text-heading whitespace-nowrap text-center">
                                     {{ ++$no }}
                                 </th>
-                                <td class="px-2 py-1 border border-default">
+                                <td class="px-3 py-2 border border-default">
                                     {{ $item->nama_menu }}
                                 </td>
-                                <td class="px-2 py-1 border border-default text-center">
+                                <td class="px-3 py-2 border border-default text-center">
                                     {{ optional($kategoriMenu->firstWhere('id', $item->id_kategori))->nama_kategori ?? '-' }}
                                 </td>
-                                <td class="px-2 py-1 border border-default">
+                                <td class="px-3 py-2 border border-default">
                                     <div class="flex justify-center space-x-1 items-center gap-1">
                                         <div>
                                             <button type="button" class="bg-green-600 hover:bg-green-800 text-white p-2 rounded-md flex items-center gap-2 openResepModal"
@@ -165,7 +167,7 @@
                                         </div>
                                         <div>
                                             <a href="{{ route('inventoryControl.pengaturanMenu.hapus', $item->id) }}" data-confirm-delete="true">
-                                                <button class="bg-red-600 hover:bg-red-800 p-2 rounded-md text-white" window="Hapus Bahan Baku">
+                                                <button type="button" class="bg-red-600 hover:bg-red-800 p-2 rounded-md text-white" window="Hapus Bahan Baku">
                                                     <i class="fas fa-trash text-[16px]"></i>
                                                 </button>
                                             </a>
@@ -263,6 +265,7 @@
         </div>
     </div>
 @endsection
+
 @push('scripts')
 <script>
     function initSelect2(element) {
@@ -387,6 +390,7 @@
     }
 </script>
 @endpush
+
 @push('styles')
 <style>
     .select2-container--default .select2-selection--single {

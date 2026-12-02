@@ -9,8 +9,11 @@ class laporanPenjualanHarian extends Model
     protected $table = 'laporan_penjualan_harian';
 
         protected $fillable = [
-            'id_menu',
             'tgl_laporan_penjualan',
-            'jumlah_terjual'
         ];
+
+    public function details()
+    {
+        return $this->hasMany(laporanPenjualanHarianDetail::class, 'id_laporan_penjualan', 'id');
+    }
 }

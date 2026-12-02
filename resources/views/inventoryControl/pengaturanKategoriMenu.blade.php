@@ -48,13 +48,13 @@
         <table class="w-full text-sm text-left text-[#565725]">
             <thead class="sticky top-0 z-30 bg-[#565725] text-white">
                 <tr>
-                    <th scope="col" class="px-2 py-1 font-semibold text-center w-[50px] border border-default">
+                    <th scope="col" class="px-3 py-2 font-semibold text-center w-[50px] border border-default">
                         No
                     </th>
-                    <th scope="col" class="px-2 py-1 font-semibold text-center w-auto border border-default">
+                    <th scope="col" class="px-3 py-2 font-semibold text-center w-auto border border-default">
                         Nama Kategori Menu
                     </th>
-                    <th scope="col" class="px-2 py-1 font-semibold text-center w-[150px] border border-default">
+                    <th scope="col" class="px-3 py-2 font-semibold text-center w-[150px] border border-default">
                         Aksi
                     </th>
                 </tr>
@@ -67,13 +67,13 @@
                         $modalEditId = 'edit_kategori_menu_' . $itemId;
                     @endphp
                     <tr class="odd:bg-white even:bg-gray-100 border-b border-gray-300 text-[12px]">
-                        <th scope="row" class="px-2 py-1 font-medium text-gray-900 whitespace-nowrap text-center border-r border-gray-300">
+                        <th scope="row" class="px-3 py-2 font-medium text-gray-900 whitespace-nowrap text-center border-r border-gray-300">
                             {{ ++$no }}
                         </th>
-                        <td class="px-2 py-1 border-r border-gray-300 w-auto">
+                        <td class="px-3 py-2 border-r border-gray-300 w-auto">
                             {{ $item->nama_kategori }}
                         </td>
-                        <td class="px-2 py-1 text-center w-[150px]">
+                        <td class="px-3 py-2 text-center w-[150px]">
                             <div class="flex gap-2 justify-center">
                                 <div>
                                     <button type="button" class="bg-blue-600 hover:bg-blue-800 p-2 rounded-md text-white w-full" data-modal-target="{{ $modalEditId }}" data-modal-toggle="{{ $modalEditId }}">

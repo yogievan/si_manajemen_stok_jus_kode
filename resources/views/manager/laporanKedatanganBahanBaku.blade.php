@@ -11,16 +11,16 @@
             <table class="w-full text-[#565725]">
                 <thead class="bg-[#565725] text-white">
                     <tr>
-                        <th scope="col" class="px-2 py-1 font-semibold text-center w-[30px] border border-default">
+                        <th scope="col" class="px-3 py-2 font-semibold text-center w-[30px] border border-default">
                             No
                         </th>
-                        <th scope="col" class="px-2 py-1 font-semibold text-center w-[200px] border border-default">
+                        <th scope="col" class="px-3 py-2 font-semibold text-center w-[200px] border border-default">
                             Waktu Permintaan
                         </th>
-                        <th scope="col" class="px-2 py-1 font-semibold text-center w-[200px] border border-default">
+                        <th scope="col" class="px-3 py-2 font-semibold text-center w-[200px] border border-default">
                             Waktu Approval
                         </th>
-                        <th scope="col" class="px-2 py-1 font-semibold text-center w-[100px] border border-default">
+                        <th scope="col" class="px-3 py-2 font-semibold text-center w-[100px] border border-default">
                             Aksi
                         </th>
                     </tr>
@@ -29,16 +29,16 @@
                     @if ($permintaanBahanBaku->count() >0)
                         @foreach ($permintaanBahanBaku as $no => $item)
                             <tr class="odd:bg-neutral-primary even:bg-neutral-secondary-soft border-b border-default text-[12px]">
-                                <th scope="row" class="px-2 py-1 font-medium text-heading whitespace-nowrap w-[30px] text-center">
+                                <th scope="row" class="px-3 py-2 font-medium text-heading whitespace-nowrap w-[30px] text-center">
                                     {{++$no}}
                                 </th>
-                                <td class="px-2 py-1 text-center border border-default w-[100px]">
+                                <td class="px-3 py-2 text-center border border-default w-[100px]">
                                     {{ $item->tgl_request ? \Carbon\Carbon::parse($item->tgl_request)->translatedFormat('l, d F Y \P\u\k\u\l H:i:s') . ' WIB' : '-' }}
                                 </td>
-                                <td class="px-2 py-1 text-center border border-default w-[200px]">
+                                <td class="px-3 py-2 text-center border border-default w-[200px]">
                                     {{ $item->approved_at ? \Carbon\Carbon::parse($item->approved_at)->translatedFormat('l, d F Y \P\u\k\u\l H:i:s') . ' WIB' : '-' }}
                                 </td>
-                                <td class="px-2 py-1 text-center border border-default">
+                                <td class="px-3 py-2 text-center border border-default">
                                     <div class="flex gap-2 justify-center">
                                         <a href="{{ route('manager.laporanPermintaanBahanBaku.detail', $item->id) }}">
                                             <button class="w-full bg-gray-600 hover:bg-gray-800 p-2 rounded-md text-white">
@@ -70,16 +70,16 @@
             <table class="w-full text-[#565725]">
                 <thead class="bg-[#565725] text-white">
                     <tr>
-                        <th scope="col" class="px-2 py-1 font-semibold text-center w-[30px] border border-default">
+                        <th scope="col" class="px-3 py-2 font-semibold text-center w-[30px] border border-default">
                             No
                         </th>
-                        <th scope="col" class="px-2 py-1 font-semibold text-center w-[200px] border border-default">
+                        <th scope="col" class="px-3 py-2 font-semibold text-center w-[200px] border border-default">
                             Waktu Pembuatan
                         </th>
-                        <th scope="col" class="px-2 py-1 font-semibold text-center w-[200px] border border-default">
+                        <th scope="col" class="px-3 py-2 font-semibold text-center w-[200px] border border-default">
                             Verifikasi Kedatangan
                         </th>
-                        <th scope="col" class="px-2 py-1 font-semibold text-center w-[100px] border border-default">
+                        <th scope="col" class="px-3 py-2 font-semibold text-center w-[100px] border border-default">
                             Aksi
                         </th>
                     </tr>
@@ -88,16 +88,16 @@
                     @if ($kedatanganBahanBaku->count() >0)
                         @foreach ($kedatanganBahanBaku as $no => $item)
                             <tr class="odd:bg-neutral-primary even:bg-neutral-secondary-soft border-b border-default text-[12px]">
-                                <th scope="row" class="px-2 py-1 font-medium text-heading whitespace-nowrap w-[30px] text-center">
+                                <th scope="row" class="px-3 py-2 font-medium text-heading whitespace-nowrap w-[30px] text-center">
                                     {{++$no}}
                                 </th>
-                                <td class="px-2 py-1 text-center border border-default w-[100px]">
+                                <td class="px-3 py-2 text-center border border-default w-[100px]">
                                    {{ $item->created_at ? \Carbon\Carbon::parse($item->created_at)->translatedFormat('l, d F Y \P\u\k\u\l H:i:s') . ' WIB' : '-' }}
                                 </td>
-                                <td class="px-2 py-1 text-center border border-default w-[200px]">
+                                <td class="px-3 py-2 text-center border border-default w-[200px]">
                                     {{ $item->approved_at ? \Carbon\Carbon::parse($item->approved_at)->translatedFormat('l, d F Y \P\u\k\u\l H:i:s') . ' WIB' : '-' }}
                                 </td>
-                                <td class="px-2 py-1 text-center border border-default">
+                                <td class="px-3 py-2 text-center border border-default">
                                     <div class="flex gap-2 justify-center">
                                         <a href="{{ route('manager.laporanKedatanganBahanBaku.detail', $item->id) }}">
                                             <button class="w-full bg-gray-600 hover:bg-gray-800 p-2 rounded-md text-white">

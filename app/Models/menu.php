@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class menu extends Model
 {
@@ -12,4 +13,9 @@ class menu extends Model
         'id_kategori',
         'nama_menu',
     ];
+
+    public function kategori(): BelongsTo
+    {
+        return $this->belongsTo(KategoriMenu::class, 'id_kategori', 'id');
+    }
 }

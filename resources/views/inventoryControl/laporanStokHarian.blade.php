@@ -64,16 +64,16 @@
             <table class="w-full text-[#565725]">
                 <thead class="bg-[#565725] text-white">
                     <tr>
-                        <th scope="col" class="px-2 py-1 font-semibold text-center w-[30px] border border-default">
+                        <th scope="col" class="px-3 py-2 font-semibold text-center w-[30px] border border-default">
                             No
                         </th>
-                        <th scope="col" class="px-2 py-1 font-semibold text-center w-[100px] border border-default">
+                        <th scope="col" class="px-3 py-2 font-semibold text-center w-[100px] border border-default">
                             Tanggal Laporan Dibuat
                         </th>
-                        <th scope="col" class="px-2 py-1 font-semibold text-center w-[100px] border border-default">
+                        <th scope="col" class="px-3 py-2 font-semibold text-center w-[100px] border border-default">
                             Periode Laporan Stok Harian
                         </th>
-                        <th scope="col" class="px-2 py-1 font-semibold text-center w-[200px] border border-default">
+                        <th scope="col" class="px-3 py-2 font-semibold text-center w-[200px] border border-default">
                             Aksi
                         </th>
                     </tr>
@@ -82,21 +82,29 @@
                     @if ($laporanStokHarian->count() >0)
                         @foreach ($laporanStokHarian as $no => $item)
                             <tr class="odd:bg-neutral-primary even:bg-neutral-secondary-soft border-b border-default text-[12px]">
-                                <th scope="row" class="px-2 py-1 font-medium text-heading whitespace-nowrap w-[30px] text-center">
+                                <th scope="row" class="px-3 py-2 font-medium text-heading whitespace-nowrap w-[30px] text-center">
                                     {{++$no}}
                                 </th>
-                                <td class="px-2 py-1 text-center border border-default w-[100px]">
+                                <td class="px-3 py-2 text-center border border-default w-[100px]">
                                     {{ $item->created_at->translatedFormat('d F Y') }}
                                 </td>
-                                <td class="px-2 py-1 text-center border border-default w-[100px]">
+                                <td class="px-3 py-2 text-center border border-default w-[100px]">
                                      <b> {{ \Carbon\Carbon::createFromFormat('!m', $item->bulan)->translatedFormat('F') }} - {{ $item->tahun }} </b>
                                 </td>
-                                <td class="px-2 py-1 border border-default w-[200px] text-center">
-                                    <a href="{{ route('inventoryControl.laporanStokHarian.detail', $item->id) }}">
-                                        <button class="bg-gray-600 hover:bg-gray-800 p-2 rounded-md text-white">
-                                            <i class="fas fa-file-alt text-[16px]"></i> Detail Laporan Stok Harian
-                                        </button>
-                                    </a>
+                                <td class="px-3 py-2 border border-default w-[200px] text-center">
+                                    <div class="flex items-center gap-2">
+                                        <a href="{{ route('inventoryControl.laporanStokHarian.detail', $item->id) }}" class="w-full">
+                                            <button type="button" class="w-full bg-gray-600 hover:bg-gray-800 p-2 rounded-md text-white inline-flex items-center justify-center gap-1">
+                                                <i class="fas fa-file-alt text-[16px]"></i>
+                                                <span>Detail Laporan Stok Harian</span>
+                                            </button>
+                                        </a>
+                                        <a href="{{ route('inventoryControl.laporanStokHarian.hapus', $item->id) }}" data-confirm-delete="true" class="shrink-0">
+                                            <button type="button" class="bg-red-600 hover:bg-red-800 p-2 rounded-md text-white" window="Hapus Laporan Stok Harian">
+                                                <i class="fas fa-trash text-[16px]"></i>
+                                            </button>
+                                        </a>
+                                    </div>
                                 </td>
                             </tr>
                         @endforeach

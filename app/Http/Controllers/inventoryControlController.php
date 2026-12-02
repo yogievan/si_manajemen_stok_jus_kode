@@ -15,7 +15,8 @@ use App\Models\kedatanganBahanBakuDetail;
 use App\Models\laporanStokHarian;
 use App\Models\laporanStokHarianDetail;
 use App\Models\laporanPenjualanHarian;
-use App\Models\KategoriMenu;
+use App\Models\laporanPenjualanHarianDetail;
+use App\Models\kategoriMenu;
 use App\Models\menu;
 use App\Models\resepMenuDetail;
 use Carbon\Carbon;
@@ -266,17 +267,166 @@ class inventoryControlController extends Controller
         ));
     }
 
+    public function hapusLaporanStokHarianInventoryControl($id)
+    {
+        $laporanStokHarian = laporanStokHarian::findOrFail($id);
+        $laporanStokHarian->delete();
+        Alert::toast('Laporan Stok Harian Berhasil dihapus!','success');
+        return redirect()->route('inventoryControl.laporanStokHarian');
+    }
+
     public function laporanPenjualanHarianInventoryControl()
     {
-        $laporanPenjualanHarian = laporanPenjualanHarian::orderBy('id', 'desc')->get();
-        $kategoriMenu = KategoriMenu::all();
+        $laporanPenjualanHarian = laporanPenjualanHarian::with('details.menu')
+        ->orderBy('tgl_laporan_penjualan', 'desc')
+        ->orderBy('id', 'desc')
+        ->get();
+        $kategoriMenu = kategoriMenu::all();
         return view('inventoryControl.laporanPenjualanHarian', compact('laporanPenjualanHarian', 'kategoriMenu'));
+    }
+
+    public function detailLaporanPenjualanHarianInventoryControl($id)
+    {
+        $laporanPenjualanHarian = laporanPenjualanHarian::with('details.menu')->findOrFail($id);
+        $menu = menu::with('kategori')->orderBy('id_kategori')->get();
+        $menuPerKategori = $menu->groupBy(function ($item) {
+            return $item->kategori?->nama_kategori ?? 'Tanpa Kategori';
+        });
+        return view('inventoryControl.detailLaporanPenjualanHarian', compact('laporanPenjualanHarian', 'menu', 'menuPerKategori'));
     }
 
     public function tambahLaporanPenjualanHarianInventoryControl()
     {
-        return view('inventoryControl.tambahLaporanPenjualanHarian');
+        $menu = menu::with('kategori')->orderBy('id_kategori')->get();
+        $menuPerKategori = $menu->groupBy(function ($item) {
+            return $item->kategori?->nama_kategori ?? 'Tanpa Kategori';
+        });
+        return view('inventoryControl.tambahLaporanPenjualanHarian', compact('menu', 'menuPerKategori'));
     }
+
+    public function simpanTambahLaporanPenjualanHarianInventoryControl(Request $request)
+    {
+        $validated = $request->validate([
+            'tgl_laporan_penjualan' => ['required', 'string'],
+            'id_menu' => ['required', 'array'],
+            'id_menu.*' => ['required', 'integer'],
+            'jumlah_terjual' => ['required', 'array'],
+            'jumlah_terjual.*' => ['nullable', 'integer', 'min:0'],
+        ]);
+
+        try {
+            $tgl = Carbon::parse($validated['tgl_laporan_penjualan'])->format('Y-m-d');
+            $idsMenu = $validated['id_menu'];
+            $jumlahTerjual = $validated['jumlah_terjual'];
+
+            DB::transaction(function () use ($tgl, $idsMenu, $jumlahTerjual) {
+                $laporan = laporanPenjualanHarian::create([
+                    'tgl_laporan_penjualan' => $tgl,
+                ]);
+                $now = now();
+                $rowsDetail = [];
+
+                foreach ($idsMenu as $index => $idMenu) {
+                    $rowsDetail[] = [
+                        'id_laporan_penjualan' => $laporan->id,
+                        'id_menu' => (int) $idMenu,
+                        'jumlah_terjual' => (int) ($jumlahTerjual[$index] ?? 0),
+                        'created_at' => $now,
+                        'updated_at' => $now,
+                    ];
+                }
+
+                if (!empty($rowsDetail)) {
+                    laporanPenjualanHarianDetail::insert($rowsDetail);
+                }
+            });
+
+            Alert::toast('Laporan Penjualan Harian Berhasil ditambahkan!', 'success');
+            return redirect()->route('inventoryControl.laporanPenjualanHarian');
+        } catch (\Throwable $e) {
+            Alert::toast('Gagal menyimpan laporan: ' . $e->getMessage(), 'error');
+            return redirect()->back()->withInput();
+        }
+    }
+
+    public function editLaporanPenjualanHarianInventoryControl($id)
+    {
+        $laporanPenjualanHarian = laporanPenjualanHarian::with('details')->findOrFail($id);
+        $tglEdit = Carbon::parse($laporanPenjualanHarian->tgl_laporan_penjualan)->format('Y-m-d');
+
+        $menu = menu::with('kategori')->orderBy('id_kategori')->get();
+        $menuPerKategori = $menu->groupBy(function ($item) {
+            return $item->kategori?->nama_kategori ?? 'Tanpa Kategori';
+        });
+
+        return view('inventoryControl.editLaporanPenjualanHarian', compact('laporanPenjualanHarian', 'tglEdit', 'menu', 'menuPerKategori'));
+    }
+
+    public function simpanEditLaporanPenjualanHarianInventoryControl(Request $request, $id)
+    {
+        $validated = $request->validate([
+            'tgl_laporan_penjualan' => ['required', 'string'],
+            'id_menu' => ['required', 'array'],
+            'id_menu.*' => ['required', 'integer'],
+            'jumlah_terjual' => ['required', 'array'],
+            'jumlah_terjual.*' => ['nullable', 'integer', 'min:0'],
+        ]);
+
+        try {
+            $tgl = Carbon::parse($validated['tgl_laporan_penjualan'])->format('Y-m-d');
+            $idsMenu = $validated['id_menu'];
+            $jumlahTerjual = $validated['jumlah_terjual'];
+
+            DB::transaction(function () use ($id, $tgl, $idsMenu, $jumlahTerjual) {
+                $laporan = laporanPenjualanHarian::findOrFail($id);
+                $laporan->update([
+                    'tgl_laporan_penjualan' => $tgl,
+                ]);
+                laporanPenjualanHarianDetail::where('id_laporan_penjualan', $laporan->id)->delete();
+
+                $now = now();
+                $rowsDetail = [];
+
+                foreach ($idsMenu as $index => $idMenu) {
+                    $rowsDetail[] = [
+                        'id_laporan_penjualan' => $laporan->id,
+                        'id_menu' => (int) $idMenu,
+                        'jumlah_terjual' => (int) ($jumlahTerjual[$index] ?? 0),
+                        'created_at' => $now,
+                        'updated_at' => $now,
+                    ];
+                }
+
+                if (!empty($rowsDetail)) {
+                    laporanPenjualanHarianDetail::insert($rowsDetail);
+                }
+            });
+
+            Alert::toast('Laporan Penjualan Harian Berhasil diperbarui!', 'success');
+            return redirect()->route('inventoryControl.laporanPenjualanHarian');
+        } catch (\Throwable $e) {
+            Alert::toast('Gagal memperbarui laporan: ' . $e->getMessage(), 'error');
+            return redirect()->back()->withInput();
+        }
+    }
+
+    public function hapusLaporanPenjualanHarianInventoryControl($id)
+{
+    $laporanPenjualanHarian = laporanPenjualanHarian::findOrFail($id);
+
+    try {
+        DB::transaction(function () use ($laporanPenjualanHarian) {
+            laporanPenjualanHarianDetail::where('id_laporan_penjualan', $laporanPenjualanHarian->id)->delete();
+            $laporanPenjualanHarian->delete();
+        });
+
+        Alert::toast('Laporan Penjualan Harian Berhasil dihapus!', 'success');
+        return redirect()->route('inventoryControl.laporanPenjualanHarian');
+    } catch (\Throwable $e) {
+        Alert::toast('Gagal menghapus laporan: ' . $e->getMessage(), 'error');
+        return redirect()->back();
+    }
+}
 
     public function laporanStokOpnameInventoryControl()
     {
@@ -284,7 +434,7 @@ class inventoryControlController extends Controller
     }
     public function pengaturanKategoriMenu()
     {
-        $kategoriMenu = KategoriMenu::all();
+        $kategoriMenu = kategoriMenu::all();
         return view('inventoryControl.pengaturanKategoriMenu', compact('kategoriMenu'));
     }
     public function tambahKategoriMenu(Request $request)
@@ -293,7 +443,7 @@ class inventoryControlController extends Controller
             'nama_kategori' => 'required|string|max:255',
         ]);
 
-        KategoriMenu::create([
+        kategoriMenu::create([
             'nama_kategori' => $request->nama_kategori,
         ]);
 
@@ -306,7 +456,7 @@ class inventoryControlController extends Controller
             'nama_kategori' => 'required|string|max:255',
         ]);
 
-        $kategoriMenu = KategoriMenu::findOrFail($id);
+        $kategoriMenu = kategoriMenu::findOrFail($id);
         $kategoriMenu->update([
             'nama_kategori' => $request->nama_kategori,
         ]);
@@ -316,7 +466,7 @@ class inventoryControlController extends Controller
     }
     public function hapusKategoriMenu($id)
     {
-        $kategoriMenu = KategoriMenu::findOrFail($id);
+        $kategoriMenu = kategoriMenu::findOrFail($id);
         $kategoriMenu->delete();
         Alert::toast('Kategori Menu Berhasil dihapus!','success');
         return redirect()->route('inventoryControl.pengaturanKategoriMenu');
@@ -325,7 +475,7 @@ class inventoryControlController extends Controller
     public function pengaturanMenu()
     {
         $menu = menu::orderBy('id_kategori', 'asc')->orderBy('id', 'asc')->get();
-        $kategoriMenu = KategoriMenu::all();
+        $kategoriMenu = kategoriMenu::all();
         $inventori = inventori::all();
         $detailResep = resepMenuDetail::all();
         $uom = uom::all();

@@ -4,7 +4,12 @@
     @include('layout.menu.inventoryControl')
 @endsection
 @section('name_page', 'Tambah Laporan Penjualan Harian')
+
 @section('content')
+@php
+    $inputIndex = 0;
+@endphp
+
 <div>
     <div class="mb-6">
         <a href="{{ route('inventoryControl.laporanPenjualanHarian') }}" class="group inline-flex items-center gap-2 text-gray-400 hover:text-red-600 transition">
@@ -15,23 +20,79 @@
         </a>
     </div>
 
-    <div>
-        <form action="#" method="POST">
-            @csrf
-            <div class="text-[#565725] my-4">
-                <div class="pb-2 font-semibold"> Tanggal Laporan Transaksi Penjualan</div>
-                <div class="relative max-w-sm">
-                <input autocomplete="off" value="" id="date" name="tgl_laporan_penjualan" type="text" placeholder="Pilih tanggal"  class="w-full border border-gray-300 rounded-lg px-3 py-2 pr-10 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500"
-                required>
+    @if ($errors->any())
+        <div class="mb-4 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+            <ul class="list-disc list-inside space-y-1">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
 
-                <svg class="w-5 h-5 absolute right-3 top-2.5 text-gray-400"
+    <form action="{{ route('inventoryControl.laporanPenjualanHarian.simpan') }}" method="POST" class="space-y-6">
+        @csrf
+        <div class="text-[#565725]">
+            <label for="date" class="block pb-2 font-semibold">
+                Tanggal Laporan Transaksi Penjualan
+            </label>
+            <div class="relative max-w-sm">
+                <input
+                    autocomplete="off"
+                    id="date"
+                    name="tgl_laporan_penjualan"
+                    type="text"
+                    value="{{ old('tgl_laporan_penjualan') }}"
+                    placeholder="Pilih tanggal"
+                    class="w-full border border-gray-300 rounded-lg px-3 py-2 pr-10 text-gray-800 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500"
+                    required
+                >
+                <svg class="w-5 h-5 absolute right-3 top-2.5 text-gray-400 pointer-events-none"
                     fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                    d="M8 7V3m8 4V3m-9 8h10m-11 9h12a2 2 0 002-2V7H4v11a2 2 0 002 2z"/>
+                        d="M8 7V3m8 4V3m-9 8h10m-11 9h12a2 2 0 002-2V7H4v11a2 2 0 002 2z" />
                 </svg>
             </div>
         </div>
-        </form>
-    </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            @forelse ($menuPerKategori as $kategori => $items)
+                <div class="border border-gray-200 rounded-lg p-4 space-y-3 bg-white shadow-sm">
+                    <p class="uppercase font-bold text-[#565725] border-b pb-2">
+                        {{ $kategori }}
+                    </p>
+
+                    @foreach ($items as $item)
+                        @php
+                            $currentIndex = $inputIndex++;
+                        @endphp
+                        <div class="flex items-center justify-between gap-3 py-1">
+                            <label for="menu_{{ $item->id }}" class="flex-1 font-medium text-gray-700">
+                                {{ $item->nama_menu }}
+                            </label>
+                            <input type="hidden" name="id_menu[]" value="{{ $item->id }}">
+                            <input
+                                type="number"
+                                id="menu_{{ $item->id }}"
+                                name="jumlah_terjual[]"
+                                min="0"
+                                value="{{ old('jumlah_terjual.' . $currentIndex, 0) }}"
+                                class="w-50 border border-gray-300 rounded-md px-3 py-2 text-gray-800 shadow-sm focus:ring-green-500 focus:border-green-500 sm:text-sm"
+                            >
+                        </div>
+                        @if (! $loop->last)
+                            <hr class="border-gray-100">
+                        @endif
+                    @endforeach
+                </div>
+            @empty
+                <p class="text-sm text-gray-400">Belum ada data menu tersedia.</p>
+            @endforelse
+        </div>
+        <div>
+            <button type="submit" class="mt-4 bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded-lg transition">
+                Simpan Laporan Penjualan Harian
+            </button>
+        </div>
+    </form>
 </div>
 @endsection

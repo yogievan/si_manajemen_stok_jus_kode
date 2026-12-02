@@ -9,36 +9,52 @@ Route::get('/', function () {
     return view('auth.login');
 });
 
-// Finance Routes
+// Inventory Control Routes
 Route::get('/inventoryControl/dashboard', [App\Http\Controllers\inventoryControlController::class, 'dashboardInventoryControl'])->name('inventoryControl.dashboard');
+
 Route::get('/inventoryControl/inventori', [App\Http\Controllers\inventoryControlController::class, 'inventoriInventoryControl'])->name('inventoryControl.inventori');
 Route::post('/inventoryControl/inventori/tambah', [App\Http\Controllers\inventoryControlController::class, 'tambahInventoriInventoryControl'])->name('inventoryControl.inventori.tambah');
 Route::delete('/inventoryControl/inventori/hapus-{id}', [App\Http\Controllers\inventoryControlController::class, 'hapusInventoriInventoryControl'])->name('inventoryControl.inventori.hapus');
 Route::post('/inventoryControl/inventori/edit', [App\Http\Controllers\inventoryControlController::class, 'editInventoriInventoryControl'])->name('inventoryControl.inventori.edit');
+
 Route::get('/inventoryControl/laporanpermintaanbahanbaku', [App\Http\Controllers\inventoryControlController::class, 'laporanPermintaanBahanBakuInventoryControl'])->name('inventoryControl.laporanPermintaanBahanBaku');
 Route::get('/inventoryControl/laporanpermintaanbahanbaku/detail/{id}', [App\Http\Controllers\inventoryControlController::class, 'detailLaporanPermintaanBahanBakuInventoryControl'])->name('inventoryControl.laporanPermintaanBahanBaku.detail');
 Route::get('/inventoryControl/laporanpermintaanbahanbaku/validasi/{id}', [App\Http\Controllers\inventoryControlController::class, 'validasiLaporanPermintaanBahanBakuInventoryControl'])->name('inventoryControl.laporanPermintaanBahanBaku.validasi');
 Route::put('/inventoryControl/laporanpermintaanbahanbaku/validasi/{id}/simpan', [App\Http\Controllers\inventoryControlController::class, 'simpanValidasiLaporanPermintaanBahanBakuInventoryControl'])->name('inventoryControl.laporanPermintaanBahanBaku.validasi.simpan');
+
 Route::get('/inventoryControl/laporankedatanganbahanbaku', [App\Http\Controllers\inventoryControlController::class, 'laporanKedatanganBahanBakuInventoryControl'])->name('inventoryControl.laporanKedatanganBahanBaku');
 Route::get('/inventoryControl/laporankedatanganbahanbaku/detail/{id}', [App\Http\Controllers\inventoryControlController::class, 'detailLaporanKedatanganBahanBakuInventoryControl'])->name('inventoryControl.laporanKedatanganBahanBaku.detail');
 Route::get('/inventoryControl/laporankedatanganbahanbaku/validasi/{id}', [App\Http\Controllers\inventoryControlController::class, 'validasiLaporanKedatanganBahanBakuInventoryControl'])->name('inventoryControl.laporanKedatanganBahanBaku.validasi');
 Route::put('/inventoryControl/laporankedatanganbahanbaku/validasi/{id}/simpan', [App\Http\Controllers\inventoryControlController::class, 'simpanValidasiLaporanKedatanganBahanBakuInventoryControl'])->name('inventoryControl.laporanKedatanganBahanBaku.validasi.simpan');
+
 Route::get('/inventoryControl/laporanpenjualanharian', [App\Http\Controllers\inventoryControlController::class, 'laporanPenjualanHarianInventoryControl'])->name('inventoryControl.laporanPenjualanHarian');
+route::get('/inventoryControl/laporanpenjualanharian/detail/{id}', [App\Http\Controllers\inventoryControlController::class, 'detailLaporanPenjualanHarianInventoryControl'])->name('inventoryControl.laporanPenjualanHarian.detail');
 Route::get('/inventoryControl/laporanpenjualanharian/tambah', [App\Http\Controllers\inventoryControlController::class, 'tambahLaporanPenjualanHarianInventoryControl'])->name('inventoryControl.laporanPenjualanHarian.tambah');
+Route::post('/inventoryControl/laporanpenjualanharian/tambah/simpan', [App\Http\Controllers\inventoryControlController::class, 'simpanTambahLaporanPenjualanHarianInventoryControl'])->name('inventoryControl.laporanPenjualanHarian.simpan');
+Route::get('/inventoryControl/laporanpenjualanharian/edit/{id}', [App\Http\Controllers\inventoryControlController::class, 'editLaporanPenjualanHarianInventoryControl'])->name('inventoryControl.laporanPenjualanHarian.edit');
+Route::put('/inventoryControl/laporanpenjualanharian/edit/{id}/simpan', [App\Http\Controllers\inventoryControlController::class, 'simpanEditLaporanPenjualanHarianInventoryControl'])->name('inventoryControl.laporanPenjualanHarian.update');
+Route::delete('/inventoryControl/laporanpenjualanharian/hapus/{id}', [App\Http\Controllers\inventoryControlController::class, 'hapusLaporanPenjualanHarianInventoryControl'])->name('inventoryControl.laporanPenjualanHarian.hapus');
+
 Route::get('/inventoryControl/laporanstokharian', [App\Http\Controllers\inventoryControlController::class, 'laporanStokHarianInventoryControl'])->name('inventoryControl.laporanStokHarian');
 Route::post('/inventoryControl/laporanStokHarian/tambah', [App\Http\Controllers\inventoryControlController::class, 'tambahLaporanStokHarianInventoryControl'])->name('inventoryControl.laporanStokHarian.tambah');
 Route::get('/inventoryControl/laporanstokharian/detail/{id}', [App\Http\Controllers\inventoryControlController::class, 'detailLaporanStokHarianInventoryControl'])->name('inventoryControl.laporanStokHarian.detail');
+Route::delete('/inventoryControl/laporanstokharian/hapus/{id}', [App\Http\Controllers\inventoryControlController::class, 'hapusLaporanStokHarianInventoryControl'])->name('inventoryControl.laporanStokHarian.hapus');
+
 Route::get('/inventoryControl/laporanStokOpname', [App\Http\Controllers\inventoryControlController::class, 'laporanStokOpnameInventorycontrol'])->name('inventorycontrol.laporanStokOpname');
+
 Route::get('/inventoryControl/pengaturan/kategoriMenu', [App\Http\Controllers\inventoryControlController::class, 'pengaturanKategoriMenu'])->name('inventoryControl.pengaturanKategoriMenu');
 Route::post('/inventoryControl/pengaturan/kategoriMenu/tambah', [App\Http\Controllers\inventoryControlController::class, 'tambahKategoriMenu'])->name('inventoryControl.pengaturanKategoriMenu.tambah');
 Route::put('/inventoryControl/pengaturan/kategoriMenu/ubah/{id}', [App\Http\Controllers\inventoryControlController::class, 'ubahKategoriMenu'])->name('inventoryControl.pengaturanKategoriMenu.ubah');
 Route::delete('/inventoryControl/pengaturan/kategoriMenu/hapus/{id}', [App\Http\Controllers\inventoryControlController::class, 'hapusKategoriMenu'])->name('inventoryControl.pengaturanKategoriMenu.hapus');
+
 Route::get('/inventoryControl/pengaturan/menu', [App\Http\Controllers\inventoryControlController::class, 'pengaturanMenu'])->name('inventoryControl.pengaturanMenu');
 Route::post('/inventoryControl/pengaturan/menu/tambah', [App\Http\Controllers\inventoryControlController::class, 'tambahMenu'])->name('inventoryControl.pengaturanMenu.tambah');
 Route::post('/inventoryControl/pengaturan/menu/resepMenu/tambah', [App\Http\Controllers\inventoryControlController::class, 'tambahResepMenu'])->name('inventoryControl.pengaturanMenu.tambahResepMenu');
 Route::delete('/inventoryControl/pengaturan/menu/hapus/{id}', [App\Http\Controllers\inventoryControlController::class, 'hapusMenu'])->name('inventoryControl.pengaturanMenu.hapus');
 
-// Manager Routes
+
+
+// Store Manager Routes
 Route::get('/storeManager/dashboard', [App\Http\Controllers\storeManagerController::class, 'dashboardManager'])->name('manager.dashboard');
 Route::get('/storeManager/inventori', [App\Http\Controllers\storeManagerController::class, 'inventoriManager'])->name('manager.inventori');
 
@@ -61,24 +77,16 @@ Route::delete('/storeManager/laporanpermintaanbahanbaku/hapus/{id}', [App\Http\C
 Route::get('/storeManager/laporanstokharian', [App\Http\Controllers\storeManagerController::class, 'laporanStokHarianManager'])->name('manager.laporanStokHarian');
 Route::get('/storeManager/laporanstokharian/detail/{id}', [App\Http\Controllers\storeManagerController::class, 'detailLaporanStokHarianManager'])->name('manager.laporanStokHarian.detail');
 
-//OUT BAHAN BAKU
 Route::get('/storeManager/laporanstokharian/pengeluaranbahanbaku/tambah/{id}', [App\Http\Controllers\storeManagerController::class, 'tambahLaporanPengeluaranStokHarianBahanBakuManager'])->name('manager.laporanStokPengeluaranHarianBahanBaku.tambah');
 Route::post('/storeManager/laporanstokharian/pengeluaranbahanbaku/tambah/{id}/simpan', [App\Http\Controllers\storeManagerController::class, 'simpanTambahLaporanPengeluaranStokHarianBahanBakuManager'])->name('manager.laporanStokPengeluaranHarianBahanBaku.simpan');
 Route::get('/storeManager/laporanstokharian/pengeluaranbahanbaku/edit/{id}/{tanggal}', [App\Http\Controllers\storeManagerController::class, 'editLaporanPengeluaranStokHarianBahanBakuManager'])->name('manager.laporanStokPengeluaranHarianBahanBaku.edit');
 Route::put('/storeManager/laporanstokharian/pengeluaranbahanbaku/edit/{id}/{tanggal}/simpan', [App\Http\Controllers\storeManagerController::class, 'simpanEditLaporanPengeluaranStokHarianBahanBakuManager'])->name('manager.laporanStokPengeluaranHarianBahanBaku.update');
-//OUT BUAH
+
 Route::get('/storeManager/laporanstokharian/pengeluaranbuah/tambah/{id}', [App\Http\Controllers\storeManagerController::class, 'tambahLaporanPengeluaranStokHarianBuahManager'])->name('manager.laporanStokPengeluaranHarianBuah.tambah');
 Route::post('/storeManager/laporanstokharian/pengeluaranbuah/tambah/{id}/simpan', [App\Http\Controllers\storeManagerController::class, 'simpanTambahLaporanPengeluaranStokHarianBuahManager'])->name('manager.laporanStokPengeluaranHarianBuah.simpan');
 Route::get('/storeManager/laporanstokharian/pengeluaranbuah/edit/{id}/{tanggal}', [App\Http\Controllers\storeManagerController::class, 'editLaporanPengeluaranStokHarianBuahManager'])->name('manager.laporanStokPengeluaranHarianBuah.edit');
 Route::put('/storeManager/laporanstokharian/pengeluaranbuah/edit/{id}/{tanggal}/simpan', [App\Http\Controllers\storeManagerController::class, 'simpanEditLaporanPengeluaranStokHarianBuahManager'])->name('manager.laporanStokPengeluaranHarianBuah.update');
 
 Route::get('/storeManager/laporanpenjualanharian', [App\Http\Controllers\storeManagerController::class, 'laporanPenjualanHarianManager'])->name('manager.laporanPenjualanHarian');
+Route::get('/storeManager/laporanpenjualanharian/detail/{id}', [App\Http\Controllers\storeManagerController::class, 'detailLaporanPenjualanHarianManager'])->name('manager.laporanPenjualanHarian.detail');
 Route::get('/storeManager/laporanstokopname', [App\Http\Controllers\storeManagerController::class, 'laporanStokOpnameManager'])->name('manager.laporanStokOpname');
-
-// PIC Routes
-Route::get('/pic/dashboard', [App\Http\Controllers\picController::class, 'dashboardPic'])->name('pic.dashboard');
-Route::get('/pic/inventori', [App\Http\Controllers\picController::class, 'inventoriPic'])->name('pic.inventori');
-Route::get('/pic/laporankedatanganbahanbaku', [App\Http\Controllers\picController::class, 'laporanKedatanganBahanBakuPic'])->name('pic.laporanKedatanganBahanBaku');
-Route::delete('/pic/laporankedatanganbahanbaku/hapus/{id}', [App\Http\Controllers\picController::class, 'hapusLaporanKedatanganBahanBakuPic'])->name('pic.laporanKedatanganBahanBaku.hapus');
-Route::get('/pic/laporanpenjualanharian', [App\Http\Controllers\picController::class, 'laporanPenjualanHarianPic'])->name('pic.laporanPenjualanHarian');
-Route::get('/pic/laporanstokharian', [App\Http\Controllers\picController::class, 'laporanStokHarianPic'])->name('pic.laporanStokHarian');
