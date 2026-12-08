@@ -129,7 +129,6 @@
                 </tbody>
             </table>
         </div>
-        {{-- Paginasi --}}
         <div class="mt-4">
             {{ $kedatanganBahanBaku->links() }}
         </div>

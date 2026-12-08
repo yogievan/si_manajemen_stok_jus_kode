@@ -120,16 +120,7 @@
                 Tanggal Laporan Transaksi Penjualan
             </label>
             <div class="relative max-w-sm">
-                <input
-                    autocomplete="off"
-                    id="date"
-                    name="tgl_laporan_penjualan"
-                    type="text"
-                    value="{{ old('tgl_laporan_penjualan') }}"
-                    placeholder="Pilih tanggal"
-                    class="w-full border border-gray-300 rounded-lg px-3 py-2 pr-10 text-gray-800 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500"
-                    required
-                >
+                <input autocomplete="off" id="date" name="tgl_laporan_penjualan" type="text" value="{{ old('tgl_laporan_penjualan') }}" placeholder="Pilih tanggal" class="w-full border border-gray-300 rounded-lg px-3 py-2 pr-10 text-gray-800 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500" required >
                 <svg class="w-5 h-5 absolute right-3 top-2.5 text-gray-400 pointer-events-none"
                     fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -154,14 +145,7 @@
                                 {{ $item->nama_menu }}
                             </label>
                             <input type="hidden" name="id_menu[]" value="{{ $item->id }}">
-                            <input
-                                type="number"
-                                id="menu_{{ $item->id }}"
-                                name="jumlah_terjual[]"
-                                min="0"
-                                value="{{ old('jumlah_terjual.' . $currentIndex, 0) }}"
-                                class="w-50 border border-gray-300 rounded-md px-3 py-2 text-gray-800 shadow-sm focus:ring-green-500 focus:border-green-500 sm:text-sm"
-                            >
+                            <input type="number" id="menu_{{ $item->id }}" name="jumlah_terjual[]" min="0" value="{{ old('jumlah_terjual.' . $currentIndex, 0) }}" class="w-50 border border-gray-300 rounded-md px-3 py-2 text-gray-800 shadow-sm focus:ring-green-500 focus:border-green-500 sm:text-sm">
                         </div>
                         @if (! $loop->last)
                             <hr class="border-gray-100">

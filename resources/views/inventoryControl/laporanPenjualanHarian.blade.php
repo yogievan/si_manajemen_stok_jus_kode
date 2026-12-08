@@ -92,7 +92,6 @@
         </table>
     </div>
 </div>
-{{-- Paginasi --}}
 <div class="mt-4">
     {{ $laporanPenjualanHarian->links() }}
 </div>

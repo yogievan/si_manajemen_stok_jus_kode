@@ -6,7 +6,6 @@
 @section('name_page', 'Detail Formulir Permintaan Bahan Baku')
 @section('content')
     @php
-        // ID UOM desimal: 2 (Pack), 3 (Pcs), 4 (Kg), 6 (Liter), 8 (Kaleng), 9 (Botol), 11 (Box)
         $decimalUomIds = [2, 3, 4, 6, 8, 9, 11];
         $decimalUomNames = ['pack', 'pcs', 'kg', 'kilogram', 'liter', 'l', 'lt', 'kaleng', 'botol', 'box'];
 

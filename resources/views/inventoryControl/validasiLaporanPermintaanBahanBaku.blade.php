@@ -6,7 +6,6 @@
 @section('name_page', 'Validasi Formulir Permintaan Bahan Baku')
 @section('content')
     @php
-        // ID UOM desimal: 2 (Pack), 3 (Pcs), 4 (Kg), 6 (Liter), 8 (Kaleng), 9 (Botol), 11 (Box)
         $decimalUomIds = [2, 3, 4, 6, 8, 9, 11];
 
         $isDecimalUom = function ($uomId = null) use ($decimalUomIds) {

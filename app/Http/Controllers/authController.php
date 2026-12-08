@@ -18,7 +18,6 @@ class authController extends Controller
 
     public function registerView()
     {
-        // Ganti 'id' menjadi 'id_user' jika primary key tabel users Anda bernama id_user
         $users = User::orderBy('id', 'desc')->paginate(10);
 
         return view('auth.registerAkunPengguna', compact('users'));
