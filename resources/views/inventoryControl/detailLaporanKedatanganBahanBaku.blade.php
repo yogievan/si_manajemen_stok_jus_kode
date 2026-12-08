@@ -6,8 +6,9 @@
 @section('name_page', 'Detail Formulir Permintaan Bahan Baku')
 @section('content')
     @php
-        $decimalUomIds = [2, 6, 7, 10];
-        $decimalUomNames = ['kg', 'kilogram', 'l', 'liter', 'lt'];
+        // ID UOM desimal: 2 (Pack), 3 (Pcs), 4 (Kg), 6 (Liter), 8 (Kaleng), 9 (Botol), 11 (Box)
+        $decimalUomIds = [2, 3, 4, 6, 8, 9, 11];
+        $decimalUomNames = ['pack', 'pcs', 'kg', 'kilogram', 'liter', 'l', 'lt', 'kaleng', 'botol', 'box'];
 
         $formatQtyByUom = function ($value, $uomId = null, $uomName = null) use ($decimalUomIds, $decimalUomNames) {
             if ($value === null || $value === '') {
@@ -52,8 +53,8 @@
                     <th class="border p-2 w-[20px]">UOM</th>
                     <th class="border p-2 w-[100px]">Link Invoice/SJ</th>
                     <th class="border p-2 w-[100px]">Keterangan Manager</th>
-                    <th class="border p-2 w-[100px]">Status Finance</th>
-                    <th class="border p-2 w-[100px]">Confirm Finance</th>
+                    <th class="border p-2 w-[100px]">Status</th>
+                    <th class="border p-2 w-[100px]">Confirm Purchasing</th>
                 </tr>
             </thead>
             <tbody id="items">

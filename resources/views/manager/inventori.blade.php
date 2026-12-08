@@ -8,7 +8,7 @@
     <div>
         <div class="relative max-h-screen overflow-x-auto overflow-y-auto custom-scrollbar bg-neutral-primary-soft shadow-xs border border-gray-300">
             <table class="w-full text-sm text-left text-[#565725]">
-                <thead class="bg-[#565725] text-white">
+                <thead class="sticky top-0 z-30 bg-[#565725] text-white">
                     <tr>
                         <th scope="col" class="px-3 py-2 font-semibold text-center w-[30px] border">
                             No
@@ -24,15 +24,6 @@
                         </th>
                         <th scope="col" class="px-3 py-2 font-semibold text-center w-[50px] border border-default">
                             UOM
-                        </th>
-                        <th scope="col" class="px-3 py-2 font-semibold text-center w-[50px] border border-default">
-                            Average Daily Usage
-                        </th>
-                        <th scope="col" class="px-3 py-2 font-semibold text-center w-[50px] border border-default">
-                            Safety Stok
-                        </th>
-                        <th scope="col" class="px-3 py-2 font-semibold text-center w-[50px] border border-default">
-                            Reorder Point
                         </th>
                     </tr>
                 </thead>
@@ -70,15 +61,6 @@
                                 </td>
                                 <td class="px-3 py-2 text-center border border-default w-[50px]">
                                     {{ optional($uom->firstWhere('id', $item->id_uom))->nama_uom }}
-                                </td>
-                                 <td class="px-3 py-2 text-center border border-default w-[50px]">
-                                    {{ $item -> average_daily_usage }}
-                                </td>
-                                 <td class="px-3 py-2 text-center border border-default w-[50px]">
-                                    {{ $item -> safety_stock }}
-                                </td>
-                                 <td class="px-3 py-2 text-center border border-default w-[50px]">
-                                    {{ $item -> reorder_point }}
                                 </td>
                             </tr>
                         @endforeach

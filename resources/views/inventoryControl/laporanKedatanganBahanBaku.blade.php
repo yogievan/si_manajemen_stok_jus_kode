@@ -36,7 +36,7 @@
                                 </a>
                                 <a href="{{ route('inventoryControl.laporanKedatanganBahanBaku.validasi', $item->id) }}"
                                    class="flex-1 bg-green-600 hover:bg-green-800 p-2 rounded-md text-white">
-                                    <i class="fas fa-tasks text-[16px]"></i> Validasi Lap. Kedatangan Bahan Baku
+                                    <i class="fas fa-tasks text-[16px]"></i> Validasi Laporan Kedatangan
                                 </a>
                             </div>
                         </td>
@@ -49,8 +49,6 @@
             </tbody>
         </table>
     </div>
-
-    {{-- Paginasi --}}
     <div class="mt-4">
         {{ $kedatanganBahanBaku->links() }}
     </div>

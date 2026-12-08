@@ -35,10 +35,4 @@
             <p class="text-white">Laporan Penjualan Harian</p>
         </a>
     </li>
-    <li class="my-2">
-        <a href="{{ route('manager.laporanStokOpname') }}" class="flex gap-3 p-2 rounded font-semibold {{ request()->routeIs('manager.laporanStokOpname*') ? 'bg-[#acac56]' : '' }}">
-            <i class="fa fa-boxes my-auto text-white"></i>
-            <p class="text-white">Laporan Stok Opname</p>
-        </a>
-    </li>
 </ul>

@@ -14,21 +14,20 @@ class uomSeeder extends Seeder
     public function run(): void
     {
     $satuan = [
-            ['nama_uom' => 'Bal'],
-            ['nama_uom' => 'Botol'],
-            ['nama_uom' => 'Box'],
-            ['nama_uom' => 'Derijen'],
-            ['nama_uom' => 'Gram'],
-            ['nama_uom' => 'Kaleng'],
-            ['nama_uom' => 'Kg'],
-            ['nama_uom' => 'Liter'],
-            ['nama_uom' => 'ML'],
+            ['nama_uom' => 'Porsi'],
             ['nama_uom' => 'Pack'],
             ['nama_uom' => 'Pcs'],
-            ['nama_uom' => 'Porsi'],
-            ['nama_uom' => 'Roll'],
-            ['nama_uom' => 'Unit'],
+            ['nama_uom' => 'Kg'],
+            ['nama_uom' => 'Gram'],
+            ['nama_uom' => 'Liter'],
+            ['nama_uom' => 'Ml'],
+            ['nama_uom' => 'Kaleng'],
+            ['nama_uom' => 'Botol'],
             ['nama_uom' => 'Toples'],
+            ['nama_uom' => 'Box'],
+            ['nama_uom' => 'Roll'],
+            ['nama_uom' => 'Derijen'],
+            ['nama_uom' => 'Unit'],
         ];
 
 

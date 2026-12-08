@@ -16,17 +16,26 @@ use App\Models\laporanStokHarian;
 use App\Models\laporanStokHarianDetail;
 use App\Models\laporanPenjualanHarian;
 use App\Models\kategoriMenu;
-use App\Models\laporanPenjualanHarianDetail;
 use App\Models\menu;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 
 class storeManagerController extends Controller
 {
     public function dashboardManager()
     {
-        return view('manager.dashboard');
+        $totalProduk = inventori::count();
+        $totalMenu = menu::count();
+        $tglDashboard = Carbon::now()->format('d F Y');
+        $laporanPenjualanHarian = laporanPenjualanHarian::with('details.menu')
+            ->orderBy('tgl_laporan_penjualan', 'desc')
+            ->orderBy('id', 'desc')
+            ->paginate(7);
+        $kategoriMenu = kategoriMenu::all();
+        $laporanStokHarian = laporanStokHarian::orderBy('id', 'desc')->paginate(12);
+        return view('manager.dashboard', compact('totalProduk', 'totalMenu', 'tglDashboard', 'laporanPenjualanHarian', 'kategoriMenu', 'laporanStokHarian'));
     }
 
     public function inventoriManager()
@@ -63,7 +72,59 @@ class storeManagerController extends Controller
         $uom = uom::all();
         $inventori = Inventori::with('uom')->get();
         $permintaanBahanBaku = permintaanBahanBaku::orderBy('id', 'desc')->get();
-        return view('manager.tambahLaporanPermintaanBahanBaku', compact('inventori', 'uom', 'permintaanBahanBaku'));
+
+        $salesDateCol = null;
+        if (Schema::hasTable('laporan_penjualan_harian')) {
+            $salesCols = Schema::getColumnListing('laporan_penjualan_harian');
+            foreach (['tgl_laporan_penjualan', 'tanggal_penjualan', 'tgl_penjualan', 'tanggal', 'created_at'] as $col) {
+                if (in_array($col, $salesCols, true)) {
+                    $salesDateCol = $col;
+                    break;
+                }
+            }
+        }
+
+        $recipeQtyCol = null;
+        if (Schema::hasTable('detail_resep_menu')) {
+            $recipeCols = Schema::getColumnListing('detail_resep_menu');
+            foreach (['jumlah_bahan', 'jumlah_kebutuhan', 'qty_bahan', 'jumlah', 'takaran', 'qty'] as $col) {
+                if (in_array($col, $recipeCols, true)) {
+                    $recipeQtyCol = $col;
+                    break;
+                }
+            }
+            if ($recipeQtyCol === null) {
+                foreach ($recipeCols as $col) {
+                    if (preg_match('/(jumlah|qty|takaran)/i', $col) && !str_starts_with($col, 'id_')) {
+                        $recipeQtyCol = $col;
+                        break;
+                    }
+                }
+            }
+        }
+        $penjualanHarianSpk = [];
+
+        if ($salesDateCol !== null && $recipeQtyCol !== null) {
+            $dateExpr = "ljp.`{$salesDateCol}`";
+
+            $rows = DB::table('detail_laporan_penjualan_harian as djp')
+                ->join('laporan_penjualan_harian as ljp', 'djp.id_laporan_penjualan', '=', 'ljp.id')
+                ->join('detail_resep_menu as drm', 'djp.id_menu', '=', 'drm.id_menu')
+                ->groupBy('drm.id_inventori', DB::raw("DATE({$dateExpr})"))
+                ->selectRaw("drm.id_inventori, DATE({$dateExpr}) as tgl, SUM(djp.jumlah_terjual * drm.`{$recipeQtyCol}`) as total_harian")
+                ->get();
+
+            foreach ($rows as $row) {
+                $penjualanHarianSpk[(int) $row->id_inventori][(string) $row->tgl] = (float) $row->total_harian;
+            }
+        }
+
+        return view('manager.tambahLaporanPermintaanBahanBaku', compact(
+            'inventori',
+            'uom',
+            'permintaanBahanBaku',
+            'penjualanHarianSpk'
+        ));
     }
     public function simpanTambahLaporanPermintaanBahanBakuManager(Request $request)
     {
@@ -990,10 +1051,5 @@ class storeManagerController extends Controller
             return $item->kategori?->nama_kategori ?? 'Tanpa Kategori';
         });
         return view('manager.detailLaporanPenjualanHarian', compact('laporanPenjualanHarian', 'menu', 'menuPerKategori'));
-    }
-
-    public function laporanStokOpnameManager()
-    {
-        return view('manager.laporanStokOpname');
     }
 }

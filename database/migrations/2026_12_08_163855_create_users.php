@@ -11,10 +11,12 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('laporan_stok_opname', function (Blueprint $table) {
+        Schema::create('users', function (Blueprint $table) {
             $table->id();
-            $table->date('tgl_laporan_stok_opname');
-            $table->string('status')->default('pending');
+            $table->enum('jabatan', ['inventoryControl', 'storeManager'])->default('storeManager');
+            $table->string('nama_pengguna')->nullable();
+            $table->string('username')->unique();
+            $table->string('password');
             $table->timestamps();
         });
     }
@@ -24,6 +26,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('laporan_stok_opname');
+        Schema::dropIfExists('users');
     }
 };

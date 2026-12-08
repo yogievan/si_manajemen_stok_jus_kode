@@ -16,8 +16,6 @@ use App\Models\laporanStokHarian;
 use App\Models\laporanStokHarianDetail;
 use App\Models\laporanPenjualanHarian;
 use App\Models\laporanPenjualanHarianDetail;
-use App\Models\LaporanStokOpname;
-use App\Models\LaporanStokOpnameDetail;
 use App\Models\kategoriMenu;
 use App\Models\menu;
 use App\Models\resepMenuDetail;
@@ -28,7 +26,17 @@ class inventoryControlController extends Controller
 {
     public function dashboardInventoryControl()
     {
-        return view('inventoryControl.dasboard');
+        $totalProduk = inventori::count();
+        $totalMenu = menu::count();
+        $tglDashboard = Carbon::now()->format('d F Y');
+        $permintaanBahanBaku = permintaanBahanBaku::where('approved_at', null)->paginate(5);
+        $kedatanganBahanBaku = kedatanganBahanBaku::where('approved_at', null)->paginate(5);
+        $laporanPenjualanHarian = laporanPenjualanHarian::with('details.menu')
+        ->orderBy('tgl_laporan_penjualan', 'desc')
+        ->orderBy('id', 'desc')
+        ->paginate(7);
+        $kategoriMenu = kategoriMenu::all();
+        return view('inventoryControl.dasboard', compact('totalProduk', 'totalMenu', 'tglDashboard', 'permintaanBahanBaku', 'kedatanganBahanBaku', 'laporanPenjualanHarian', 'kategoriMenu'));
     }
 
     public function inventoriInventoryControl()
@@ -50,60 +58,65 @@ class inventoryControlController extends Controller
     {
         $request->validate([
             'nama_barang' => 'required|string|max:255',
-            'id_kategori' => 'required|integer',
-            'id_uom' => 'required|integer',
-            'stok' => 'nullable|integer',
-            'lead_time' => 'nullable|integer',
-            'average_daily_usage' => 'nullable|integer',
-            'safety_stock' => 'nullable|integer',
-            'reorder_point' => 'nullable|integer',
+            'id_kategori' => 'required|integer|exists:kategori,id',
+            'id_uom' => 'required|integer|exists:unit_of_measurement,id',
+            'stok' => 'nullable|numeric|min:0',
+            'qty_by_uom' => 'nullable|numeric|min:0',
+            'lead_time' => 'nullable|integer|min:0',
         ]);
+
         inventori::create([
             'nama_barang' => $request->nama_barang,
             'id_kategori' => $request->id_kategori,
-            'stok' => $request->stok,
-            'lead_time' => $request->lead_time,
-            'average_daily_usage' => $request->average_daily_usage,
-            'safety_stock' => $request->safety_stock,
-            'reorder_point' => $request->reorder_point,
             'id_uom' => $request->id_uom,
+            'stok' => $request->stok ?? 0,
+            'qty_by_uom' => $request->qty_by_uom ?? 0,
+            'lead_time' => $request->lead_time ?? 0,
         ]);
-        Alert::toast('Bahan Baku Berhasil ditambahakan!','success');
+
+        Alert::toast('Bahan Baku Berhasil ditambahkan!', 'success');
         return redirect()->route('inventoryControl.inventori');
     }
+
     public function editInventoriInventoryControl(Request $request)
     {
         $request->validate([
+            'id' => 'required|integer|exists:inventori,id',
             'nama_barang' => 'required|string|max:255',
-            'id_kategori' => 'required|integer',
-            'id_uom' => 'required|integer',
-            'stok' => 'nullable|integer',
-            'lead_time' => 'nullable|integer',
-            'average_daily_usage' => 'nullable|integer',
-            'safety_stock' => 'nullable|integer',
-            'reorder_point' => 'nullable|integer',
+            'id_kategori' => 'required|integer|exists:kategori,id',
+            'id_uom' => 'required|integer|exists:unit_of_measurement,id',
+            'stok' => 'nullable|numeric|min:0',
+            'qty_by_uom' => 'nullable|numeric|min:0',
+            'lead_time' => 'nullable|integer|min:0',
+            'average_daily_usage' => 'nullable|numeric|min:0',
+            'safety_stock' => 'nullable|numeric|min:0',
+            'reorder_point' => 'nullable|numeric|min:0',
         ]);
+
         $item = inventori::findOrFail($request->id);
 
         $item->update([
             'nama_barang' => $request->nama_barang,
             'id_kategori' => $request->id_kategori,
-            'stok' => $request->stok,
-            'lead_time' => $request->lead_time,
+            'id_uom' => $request->id_uom,
+            'stok' => $request->stok ?? 0,
+            'qty_by_uom' => $request->qty_by_uom ?? 0,
+            'lead_time' => $request->lead_time ?? 0,
             'average_daily_usage' => $request->average_daily_usage,
             'safety_stock' => $request->safety_stock,
             'reorder_point' => $request->reorder_point,
-            'id_uom' => $request->id_uom,
         ]);
 
-        Alert::toast('Bahan Baku Berhasil diperbarui','success');
+        Alert::toast('Bahan Baku Berhasil diperbarui', 'success');
         return redirect()->route('inventoryControl.inventori');
     }
+
     public function hapusInventoriInventoryControl($id)
     {
         $inventori = inventori::findOrFail($id);
         $inventori->delete();
-        Alert::toast('Bahan Baku Berhasil dihapus!','success');
+
+        Alert::toast('Bahan Baku Berhasil dihapus!', 'success');
         return redirect()->route('inventoryControl.inventori');
     }
 
@@ -413,53 +426,20 @@ class inventoryControlController extends Controller
     }
 
     public function hapusLaporanPenjualanHarianInventoryControl($id)
-{
-    $laporanPenjualanHarian = laporanPenjualanHarian::findOrFail($id);
-
-    try {
-        DB::transaction(function () use ($laporanPenjualanHarian) {
-            laporanPenjualanHarianDetail::where('id_laporan_penjualan', $laporanPenjualanHarian->id)->delete();
-            $laporanPenjualanHarian->delete();
-        });
-
-        Alert::toast('Laporan Penjualan Harian Berhasil dihapus!', 'success');
-        return redirect()->route('inventoryControl.laporanStokHarian');
-    } catch (\Throwable $e) {
-        Alert::toast('Gagal menghapus laporan: ' . $e->getMessage(), 'error');
-        return redirect()->back();
-    }
-}
-
-    public function laporanStokOpnameInventoryControl()
     {
-        $laporanStokOpname = LaporanStokOpname::orderBy('tgl_laporan_stok_opname', 'desc')->get();
-        return view('inventoryControl.laporanStokOpname', compact('laporanStokOpname'));
-    }
-
-    public function tambahLaporanStokOpnameInventorycontrol(Request $request)
-    {
-        $request->validate([
-            'tgl_laporan_stok_opname' => ['required', 'string'],
-        ], [
-            'tgl_laporan_stok_opname.required' => 'Tanggal laporan stok opname wajib diisi.',
-        ]);
+        $laporanPenjualanHarian = laporanPenjualanHarian::findOrFail($id);
 
         try {
-            $rawDate = trim($request->tgl_laporan_stok_opname);
-            $tgl = preg_match('/^\d{2}-\d{2}-\d{4}$/', $rawDate)
-                ? Carbon::createFromFormat('d-m-Y', $rawDate)->format('Y-m-d')
-                : Carbon::parse($rawDate)->format('Y-m-d');
+            DB::transaction(function () use ($laporanPenjualanHarian) {
+                laporanPenjualanHarianDetail::where('id_laporan_penjualan', $laporanPenjualanHarian->id)->delete();
+                $laporanPenjualanHarian->delete();
+            });
 
-            LaporanStokOpname::create([
-                'tgl_laporan_stok_opname' => $tgl,
-                'status'                  => 'pending',
-            ]);
-
-            Alert::toast('Laporan Stok Opname Berhasil ditambahkan!', 'success');
-            return redirect()->route('inventoryControl.laporanStokOpname');
+            Alert::toast('Laporan Penjualan Harian Berhasil dihapus!', 'success');
+            return redirect()->route('inventoryControl.laporanStokHarian');
         } catch (\Throwable $e) {
-            Alert::toast('Gagal menyimpan laporan stok opname: ' . $e->getMessage(), 'error');
-            return redirect()->back()->withInput();
+            Alert::toast('Gagal menghapus laporan: ' . $e->getMessage(), 'error');
+            return redirect()->back();
         }
     }
 
@@ -506,7 +486,7 @@ class inventoryControlController extends Controller
 
     public function pengaturanMenu()
     {
-        $menu = menu::orderBy('id_kategori', 'asc')->orderBy('id', 'asc')->get();
+        $menu = menu::orderBy('id_kategori', 'asc')->orderBy('id', 'asc')->paginate(10);
         $kategoriMenu = kategoriMenu::all();
         $inventori = inventori::all();
         $detailResep = resepMenuDetail::all();
@@ -547,24 +527,34 @@ class inventoryControlController extends Controller
         ]);
 
         if (count($validated['id_inventori']) !== count($validated['qty'])) {
-            return back()
-                ->withInput()
-                ->with('error', 'Jumlah data bahan baku dan qty tidak sesuai.');
+            Alert::toast('Jumlah data bahan baku dan qty tidak sesuai.', 'error');
+            return redirect()->back()->withInput();
         }
 
         try {
             DB::transaction(function () use ($validated) {
                 $now = now();
+                $uomByInventori = DB::table('inventori')
+                    ->whereIn('id', $validated['id_inventori'])
+                    ->pluck('id_uom', 'id');
+
                 DB::table('detail_resep_menu')
                     ->where('id_menu', $validated['id_menu'])
                     ->delete();
 
                 $rows = [];
                 foreach ($validated['id_inventori'] as $index => $idInventori) {
+                    $idUom = $uomByInventori[$idInventori] ?? null;
+
+                    if (empty($idUom)) {
+                        throw new \RuntimeException("Satuan (id_uom) untuk bahan baku ID {$idInventori} belum diatur di data inventori.");
+                    }
+
                     $rows[] = [
                         'id_menu' => $validated['id_menu'],
                         'id_inventori' => $idInventori,
-                        'qty' => round((float) $validated['qty'][$index], 3),
+                        'id_uom' => (int) $idUom,
+                        'qty' => round((float) $validated['qty'][$index], 4),
                         'created_at' => $now,
                         'updated_at' => $now,
                     ];

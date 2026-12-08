@@ -22,7 +22,6 @@ class kategoriSeeder extends Seeder
             ['nama_kategori' => 'Aset'],
         ];
 
-
         DB::table('kategori')->insert($kategori);
     }
 }

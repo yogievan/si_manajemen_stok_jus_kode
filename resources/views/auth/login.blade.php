@@ -11,16 +11,13 @@
     <link rel="shortcut icon" href="{{ asset('favicon.ico') }}" type="image/x-icon">
 </head>
 <body class="bg-white font-sans min-h-screen flex flex-col text-[#565725]">
-    {{-- Header --}}
     <header class="bg-white shadow-sm border border-[#EEEEEE] rounded-full mx-3 mt-3 px-4 py-2.5 flex items-center">
         <img src="{{ asset('assets/logo/logo.jpg') }}" alt="Logo Jus Kode Jogja" class="w-[45px] h-[45px] object-cover rounded-full shadow-md">
         <span class="ml-3 font-bold text-[18px] text-[#565725]">JUS KODE JOGJA</span>
     </header>
 
-    {{-- Konten Utama --}}
     <main class="flex-1 flex items-center w-full px-3 py-4">
         <div class="grid grid-cols-1 md:grid-cols-2 w-full max-w-6xl mx-auto rounded-[30px] overflow-hidden border border-[#565725] shadow-sm">
-            {{-- Kolom Kiri --}}
             <div class="bg-[#565725] text-white p-8 md:p-10 flex flex-col justify-center">
                 <h1 class="text-3xl md:text-4xl font-bold">Let's Get Started</h1>
                 <p class="mt-2 text-sm md:text-base text-gray-100 leading-relaxed">
@@ -28,14 +25,13 @@
                     <b class="text-white">Ayo atur kebutuhan mu!</b>
                 </p>
                 <div class="mt-4">
-                    <a href="https://juskode.id/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-sm hover:underline">
-                        <span>Tentang Jus Kode</span>
+                    <a href="https://maps.app.goo.gl/KW7L3NyHYLFZPbPC8" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-sm hover:underline">
+                        <span>Tentang Jus Kode Jogja</span>
                         <i class="fas fa-arrow-circle-right text-[14px]"></i>
                     </a>
                 </div>
             </div>
 
-            {{-- Kolom Kanan (Form Login) --}}
             <div class="bg-white text-[#565725] p-8 md:p-10 flex flex-col justify-center">
                 <div class="w-full max-w-md mx-auto">
                     <div class="mb-6">
@@ -54,7 +50,7 @@
                         </div>
                     @endif
 
-                    <form action="#" method="POST" class="space-y-4">
+                    <form action="{{route('autentikasi.akunPengguna')}}" method="POST" class="space-y-4">
                         @csrf
 
                         <div>
@@ -65,15 +61,7 @@
                                 <span class="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none text-[#565725]">
                                     <i class="fas fa-user text-[18px]"></i>
                                 </span>
-                                <input
-                                    id="username"
-                                    type="text"
-                                    name="username"
-                                    value="{{ old('username') }}"
-                                    placeholder="Username"
-                                    required
-                                    class="pl-11 pr-4 py-2.5 bg-white border border-[#565725] rounded-full w-full text-sm text-gray-800 font-normal focus:outline-none focus:ring-2 focus:ring-[#565725] focus:border-[#565725]"
-                                >
+                                <input id="username" type="text" name="username" value="{{ old('username') }}" placeholder="Username" required class="pl-11 pr-4 py-2.5 bg-white border border-[#565725] rounded-full w-full text-sm text-gray-800 font-normal focus:outline-none focus:ring-2 focus:ring-[#565725] focus:border-[#565725]">
                             </div>
                         </div>
 
@@ -85,14 +73,7 @@
                                 <span class="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none text-[#565725]">
                                     <i class="fa-solid fa-lock text-[18px]"></i>
                                 </span>
-                                <input
-                                    id="password"
-                                    type="password"
-                                    name="password"
-                                    placeholder="Password"
-                                    required
-                                    class="pl-11 pr-4 py-2.5 bg-white border border-[#565725] rounded-full w-full text-sm text-gray-800 font-normal focus:outline-none focus:ring-2 focus:ring-[#565725] focus:border-[#565725]"
-                                >
+                                <input id="password" type="password" name="password" placeholder="Password" required class="pl-11 pr-4 py-2.5 bg-white border border-[#565725] rounded-full w-full text-sm text-gray-800 font-normal focus:outline-none focus:ring-2 focus:ring-[#565725] focus:border-[#565725]">
                             </div>
                         </div>
 
@@ -106,8 +87,6 @@
             </div>
         </div>
     </main>
-
-    {{-- Footer --}}
     <footer class="mx-3 mt-4 bg-[#0F0F0F] rounded-t-[30px] text-center py-2.5 px-4 text-white text-sm">
         @php
             $year = date('Y');

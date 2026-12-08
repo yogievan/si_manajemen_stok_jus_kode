@@ -92,11 +92,7 @@
                                     {{ $formatQtyByUom($detail->qty_approve, $uomId) }}
                                 </td>
                                 <td class="border p-2 w-[20px]">
-                                    <input
-                                        type="number"
-                                        step="{{ $allowDecimal ? 'any' : '1' }}"
-                                        name="qty_kedatangan[]"
-                                        class="w-full text-sm text-[#565725] p-2 border rounded focus:ring-green-500 focus:border-green-500"
+                                    <input type="number" step="any" name="qty_kedatangan[]" class="w-full text-sm text-[#565725] p-2 border rounded focus:ring-green-500 focus:border-green-500"
                                     >
                                 </td>
                                 <td class="border p-2 text-center text-[12px] text-[#565725] w-[50px]">

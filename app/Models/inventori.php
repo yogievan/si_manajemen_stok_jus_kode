@@ -12,11 +12,8 @@ class inventori extends Model
         'id_kategori',
         'id_uom',
         'qty_by_uom',
-        'stok',
         'lead_time',
-        'average_daily_usage',
-        'safety_stock',
-        'reorder_point',
+        'stok',
     ];
 
     public function uom()

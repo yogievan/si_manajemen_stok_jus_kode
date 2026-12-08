@@ -64,10 +64,10 @@
                     <div class="flex-none w-[300px] text-[#565725] my-auto">
                         <div class="grid grid-rows-2 text-right">
                             <div class="text-[14px] font-bold">
-                                Nama Pengguna
+                                {{ auth()->user()->nama_pengguna ?? '-' }}
                             </div>
                             <div class="text-[10px]">
-                                Jabatan Pengguna
+                                {{ auth()->user()->jabatan ?? '-' }}
                             </div>
                         </div>
                     </div>
@@ -77,10 +77,13 @@
                     </div>
 
                     <div class="flex-none my-auto ml-2 border-l pl-3">
-                        <button type="button" class="bg-red-600 p-3 rounded-full text-white hover:bg-red-800 focus:ring-4 focus:ring-red-300"
-                            onclick="return confirm('Apakah kamu mau Logout?')">
-                            <i class="fas fa-power-off w-[25px]"></i>
-                        </button>
+                        <form id="logout-form" action="{{ route('logout') }}" method="POST" class="inline">
+                            @csrf
+                            <button type="submit" class="bg-red-600 p-3 rounded-full text-white hover:bg-red-800 focus:ring-4 focus:ring-red-300 cursor-pointer"
+                                onclick="return confirm('Apakah kamu mau Logout?')">
+                                <i class="fas fa-power-off w-[25px]"></i>
+                            </button>
+                        </form>
                     </div>
                 </div>
             </div>
@@ -147,6 +150,24 @@
                 }
             });
         });
+    </script>
+
+    <script>
+        function confirmLogout(e) {
+            e.preventDefault();
+            Swal.fire({
+                title: 'Yakin ingin logout?',
+                text: 'Sesi Anda akan diakhiri.',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Ya, Logout',
+                cancelButtonText: 'Batal'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    document.getElementById('logout-form').submit();
+                }
+            });
+        }
     </script>
     @stack('scripts')
 </body>

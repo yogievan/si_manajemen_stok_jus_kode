@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\authCheck;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -11,7 +12,12 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        $middleware->alias([
+            'jabatan' => authCheck::class,
+        ]);
+
+        // Opsional: arahkan guest ke route('login') jika mencoba akses rute ber-middleware auth
+        $middleware->redirectGuestsTo(fn () => route('login'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

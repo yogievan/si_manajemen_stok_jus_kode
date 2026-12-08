@@ -6,7 +6,7 @@
 @section('name_page', 'Edit Formulir Kedatangan Bahan Baku')
 @section('content')
     @php
-        $decimalUomIds = [2, 6, 7, 10];
+        $decimalUomIds = [2, 3, 4, 6, 8, 9, 11];
 
         $isDecimalUom = function ($uomId = null) use ($decimalUomIds) {
             return in_array((int) $uomId, $decimalUomIds, true);

@@ -6,7 +6,7 @@
 @section('name_page', 'Laporan Kedatangan Stok Bahan Baku dan Buah')
 @section('content')
     <div>
-        <p>Tabel Permintaan Bahan Baku Yang Telah Disetujui Oleh Tim Finance</p>
+        <div class="text-[20px] font-semibold mb-1">Tabel Permintaan Bahan Baku Yang Telah Disetujui Oleh Tim Inventory Control</div>
         <div class="relative overflow-x-auto bg-neutral-primary-soft shadow-xs border border-gray-300">
             <table class="w-full text-[#565725]">
                 <thead class="bg-[#565725] text-white">
@@ -62,14 +62,13 @@
                 </tbody>
             </table>
         </div>
-        {{-- Paginasi --}}
         <div class="mt-4">
             {{ $permintaanBahanBaku->links() }}
         </div>
 
 
 
-        <p class="mt-10">Tabel Kedatangan Bahan Baku</p>
+        <div class="mt-10 text-[20px] font-semibold mb-1">Tabel Kedatangan Bahan Baku</div>
         <div class="relative overflow-x-auto bg-neutral-primary-soft shadow-xs border border-gray-300">
             <table class="w-full text-[#565725]">
                 <thead class="bg-[#565725] text-white">

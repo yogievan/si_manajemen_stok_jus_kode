@@ -6,7 +6,7 @@
 @section('name_page', 'Detail Formulir Permintaan Bahan Baku')
 @section('content')
     @php
-        $decimalUomIds = [2, 6, 7, 10];
+        $decimalUomIds = [2, 3, 4, 6, 8, 9, 11];
 
         $formatQtyByUom = function ($value, $uomId = null) use ($decimalUomIds) {
             if ($value === null || $value === '') {
@@ -42,7 +42,6 @@
                 <th class="border p-2 w-[50px]">No</th>
                 <th class="border p-2 w-[150px]">Nama Bahan Baku</th>
                 <th class="border p-2 w-[50px]">Jumlah Permintaan</th>
-                <th class="border p-2 w-[50px]">Sisa stok</th>
                 <th class="border p-2 w-[50px]">Jumlah Disetujui</th>
                 <th class="border p-2 w-[50px]">UOM</th>
                 <th class="border p-2 w-[100px]">Keterangan Manager</th>
@@ -63,9 +62,6 @@
                     </td>
                     <td class="border p-2 w-[50px]">
                         {{ $formatQtyByUom($detail->qty_request, $uomId) }}
-                    </td>
-                    <td class="border p-2 w-[50px]">
-                        {{ $formatQtyByUom($item?->stok, $uomId) }}
                     </td>
                     <td class="border p-2 w-[50px]">
                         {{ $formatQtyByUom($detail->qty_approve, $uomId) }}
@@ -96,7 +92,7 @@
 @endsection
 @push('scripts')
 <script>
-    const decimalUomIds = [2, 6, 7, 10];
+    const decimalUomIds = [2, 3, 4, 6, 8, 9, 11];
 
     function tambahItem(){
         const table = document.getElementById('items');

@@ -10,7 +10,6 @@
         $inventoriList = collect($inventori ?? []);
         $detailResepList = collect($detailResep ?? []);
         $uomList = collect($uom ?? []);
-        $decimalUomIds = [2, 6, 7, 10];
     @endphp
 
     <div>
@@ -107,7 +106,7 @@
                                             @php
                                                 $resepItem = $detailResepList
                                                     ->where('id_menu', $item->id)
-                                                    ->map(function ($resep) use ($inventoriList, $uomList, $decimalUomIds) {
+                                                    ->map(function ($resep) use ($inventoriList, $uomList) {
                                                         $idInventori = data_get($resep, 'id_inventori');
                                                         $bahan = $inventoriList->firstWhere('id', $idInventori);
 
@@ -133,18 +132,17 @@
                                                             $satuan = $satuan ?? data_get($bahan, 'nama_uom');
                                                         }
 
-                                                        $rawQty = data_get($resep, 'qty', 0);
-                                                        $pakaiDesimal = in_array($idUomEfektif, $decimalUomIds, true);
+                                                        $rawQty = data_get($resep, 'qty')
+                                                            ?? data_get($resep, 'jumlah')
+                                                            ?? data_get($resep, 'qty_resep');
 
                                                         if ($rawQty === null || $rawQty === '') {
                                                             $qtyFormatted = '-';
-                                                        } elseif ($pakaiDesimal) {
-                                                            $qtyFormatted = rtrim(rtrim(number_format((float) $rawQty, 4, '.', ''), '0'), '.');
-                                                            if ($qtyFormatted === '') {
+                                                        } else {
+                                                            $qtyFormatted = rtrim(rtrim(number_format((float) $rawQty, 6, '.', ''), '0'), '.');
+                                                            if ($qtyFormatted === '' || $qtyFormatted === '-0') {
                                                                 $qtyFormatted = '0';
                                                             }
-                                                        } else {
-                                                            $qtyFormatted = number_format((float) $rawQty, 0, '.', ',');
                                                         }
 
                                                         return [
@@ -159,7 +157,7 @@
                                             <button type="button"
                                                 class="bg-gray-600 hover:bg-gray-800 text-white p-2 rounded-md flex items-center gap-2 openDetailResepModal"
                                                 data-nama="{{ $item->nama_menu }}"
-                                                data-resep='@json($resepItem)'
+                                                data-resep="{{ json_encode($resepItem) }}"
                                                 data-modal-target="detail_resep_modal"
                                                 data-modal-toggle="detail_resep_modal">
                                                 <i class="fas fa-file-alt text-[14px]"></i> Detail
@@ -184,6 +182,9 @@
                 </tbody>
             </table>
         </div>
+        <div class="mt-4">
+            {{ $menu->links() }}
+        </div>
 
         <div id="tambah_resep_modal" data-modal-backdrop="static" tabindex="-1" aria-hidden="true" class="hidden overflow-y-auto overflow-x-hidden fixed top-0 right-0 left-0 z-50 justify-center items-center w-full md:inset-0 h-[calc(100%-1rem)] max-h-full">
             <div class="relative p-4 w-full max-w-[1000px] max-h-full">
@@ -207,10 +208,10 @@
                             <div id="list-bahan" class="space-y-2">
                                 <div class="flex gap-2">
                                     <div class="flex-auto">
-                                        <select name="id_inventori[]" class="select-bahan w-full text-sm p-2 border rounded focus:ring-green-500 focus:border-green-500" required onchange="updateUOM(this); updateStok(this)">
+                                        <select name="id_inventori[]" class="select-bahan w-full text-sm p-2 border rounded focus:ring-green-500 focus:border-green-500" required>
                                             <option value="" selected disabled>Pilih Bahan Baku</option>
                                             @foreach ($inventori as $inv)
-                                                <option value="{{ $inv->id }}" data-stok="{{ $inv->stok }}">
+                                                <option value="{{ $inv->id }}" data-stok="{{ $inv->stok }}" data-uom="{{ $inv->id_uom }}">
                                                     {{ $inv->nama_barang }}
                                                 </option>
                                             @endforeach
@@ -312,31 +313,48 @@
                 try {
                     items = JSON.parse(this.dataset.resep || '[]');
                 } catch (e) {
+                    console.error('Gagal parse data-resep:', e, this.dataset.resep);
                     items = [];
                 }
 
+                listEl.innerHTML = '';
+
                 if (!Array.isArray(items) || items.length === 0) {
-                    listEl.innerHTML = `<p class="text-sm text-gray-500 text-center py-3">Belum ada data resep untuk menu ini.</p>`;
+                    const emptyP = document.createElement('p');
+                    emptyP.className = 'text-sm text-gray-500 text-center py-3';
+                    emptyP.textContent = 'Belum ada data resep untuk menu ini.';
+                    listEl.appendChild(emptyP);
                     return;
                 }
 
-                listEl.innerHTML = items.map(function (row, idx) {
+                items.forEach(function (row, idx) {
                     const namaBahan = row.nama_barang ?? '-';
-                    const qty = row.qty ?? '-';
+                    const qty = (row.qty !== undefined && row.qty !== null && row.qty !== '') ? row.qty : '-';
                     const uom = row.uom && row.uom !== '-' ? ` ${row.uom}` : '';
 
-                    return `
-                        <div class="flex justify-between items-center border border-gray-200 rounded px-3 py-2 text-sm text-gray-800">
-                            <div>
-                                <span class="font-medium text-gray-500 mr-2">${idx + 1}.</span>
-                                <span class="font-semibold">${namaBahan}</span>
-                            </div>
-                            <div class="text-right font-medium text-[#565725]">
-                                Jumlah: ${qty}${uom}
-                            </div>
-                        </div>
-                    `;
-                }).join('');
+                    const wrapper = document.createElement('div');
+                    wrapper.className = 'flex justify-between items-center border border-gray-200 rounded px-3 py-2 text-sm text-gray-800';
+
+                    const left = document.createElement('div');
+                    const numSpan = document.createElement('span');
+                    numSpan.className = 'font-medium text-gray-500 mr-2';
+                    numSpan.textContent = `${idx + 1}.`;
+
+                    const nameSpan = document.createElement('span');
+                    nameSpan.className = 'font-semibold';
+                    nameSpan.textContent = namaBahan;
+
+                    left.appendChild(numSpan);
+                    left.appendChild(nameSpan);
+
+                    const right = document.createElement('div');
+                    right.className = 'text-right font-medium text-[#565725]';
+                    right.textContent = `Jumlah: ${qty}${uom}`;
+
+                    wrapper.appendChild(left);
+                    wrapper.appendChild(right);
+                    listEl.appendChild(wrapper);
+                });
             });
         });
     });
@@ -352,7 +370,7 @@
                 <select name="id_inventori[]" class="select-bahan w-full text-sm p-2 border rounded focus:ring-green-500 focus:border-green-500" required>
                     <option value="" selected disabled>Pilih Bahan Baku</option>
                     @foreach ($inventori as $inv)
-                        <option value="{{ $inv->id }}" data-stok="{{ $inv->stok }}">
+                        <option value="{{ $inv->id }}" data-stok="{{ $inv->stok }}" data-uom="{{ $inv->id_uom }}">
                             {{ $inv->nama_barang }}
                         </option>
                     @endforeach

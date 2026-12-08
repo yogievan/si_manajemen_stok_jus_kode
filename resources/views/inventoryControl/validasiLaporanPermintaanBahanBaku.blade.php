@@ -6,7 +6,8 @@
 @section('name_page', 'Validasi Formulir Permintaan Bahan Baku')
 @section('content')
     @php
-        $decimalUomIds = [2, 6, 7, 10];
+        // ID UOM desimal: 2 (Pack), 3 (Pcs), 4 (Kg), 6 (Liter), 8 (Kaleng), 9 (Botol), 11 (Box)
+        $decimalUomIds = [2, 3, 4, 6, 8, 9, 11];
 
         $isDecimalUom = function ($uomId = null) use ($decimalUomIds) {
             return in_array((int) $uomId, $decimalUomIds, true);
@@ -91,7 +92,7 @@
                     <td class="border p-2 text-center text-[#565725]">
                         <input
                             type="number"
-                            step="{{ $allowDecimal ? 'any' : '2' }}"
+                            step="{{ $allowDecimal ? 'any' : '1' }}"
                             name="qty_approve[]"
                             value="{{ $formatInputQtyByUom($detail->qty_request, $uomId) }}"
                             class="w-full text-sm p-2 border rounded focus:ring-green-500 focus:border-green-500"

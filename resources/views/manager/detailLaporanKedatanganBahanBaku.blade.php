@@ -6,7 +6,7 @@
 @section('name_page', 'Detail Laporan Kedatangan Bahan Baku')
 @section('content')
     @php
-        $decimalUomIds = [2, 6, 7, 10];
+        $decimalUomIds = [2, 3, 4, 6, 8, 9, 11];
 
         $formatQtyByUom = function ($value, $uomId = null) use ($decimalUomIds) {
             if ($value === null || $value === '') {
@@ -47,8 +47,8 @@
                     <th class="border p-2 w-[20px]">UOM</th>
                     <th class="border p-2 w-[100px]">Link Invoice/SJ</th>
                     <th class="border p-2 w-[100px]">Keterangan Manager</th>
-                    <th class="border p-2 w-[100px]">Status Finance</th>
-                    <th class="border p-2 w-[100px]">Confirm Finance</th>
+                    <th class="border p-2 w-[100px]">Status Purchasing</th>
+                    <th class="border p-2 w-[100px]">Confirm Purchasing</th>
                 </tr>
             </thead>
             <tbody id="items">

@@ -22,6 +22,7 @@ class kategoriMenuSeeder extends Seeder
             ['nama_kategori' => 'Super Jus'],
             ['nama_kategori' => 'Es'],
             ['nama_kategori' => 'Milk Shake'],
+            ['nama_kategori' => 'Wedang Uwuh'],
             ['nama_kategori' => 'Add-Ons'],
         ];
 

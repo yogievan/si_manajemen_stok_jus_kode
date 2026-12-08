@@ -9,6 +9,89 @@
 @php
     $inputIndex = 0;
     $detailMap = collect($laporanPenjualanHarian->details ?? [])->pluck('jumlah_terjual', 'id_menu');
+    $groupedMenu = collect($menuPerKategori ?? []);
+
+    $gabunganLabels = [
+        'yogurt series',
+        'yogurth series',
+        'pro jus',
+        'super jus',
+        'es',
+        'milk shake',
+        'wedang uwuh',
+    ];
+
+    $addonsLabels = [
+        'add-ons',
+        'add ons',
+        'addons',
+    ];
+
+    $buahKeywords = [
+        'alpukat',
+        'mangga',
+        'berry',
+        'stroberi',
+        'strawberry',
+        'melon',
+        'naga',
+        'sirsak',
+        'jambu',
+        'pisang',
+        'wortel',
+        'tomat',
+        'nanas',
+        'markisa',
+        'jeruk',
+        'buah',
+    ];
+
+    $menuGabungan = collect();
+    $menuAddonsBuah = collect();
+    $menuAddonsMakanan = collect();
+    $sisaKategori = collect();
+
+    foreach ($groupedMenu as $namaKategori => $items) {
+        $key = mb_strtolower(trim((string) $namaKategori));
+        $itemsCol = collect($items);
+
+        if (in_array($key, $gabunganLabels, true)) {
+            $menuGabungan = $menuGabungan->concat($itemsCol);
+        } elseif (in_array($key, $addonsLabels, true)) {
+            foreach ($itemsCol as $menuItem) {
+                $namaLower = mb_strtolower((string) data_get($menuItem, 'nama_menu', ''));
+                $isBuah = false;
+
+                foreach ($buahKeywords as $kw) {
+                    if (mb_strpos($namaLower, $kw) !== false) {
+                        $isBuah = true;
+                        break;
+                    }
+                }
+
+                if ($isBuah) {
+                    $menuAddonsBuah->push($menuItem);
+                } else {
+                    $menuAddonsMakanan->push($menuItem);
+                }
+            }
+        } else {
+            $sisaKategori->put($namaKategori, $itemsCol);
+        }
+    }
+
+    $judulGabungan = 'Yogurt Series, Pro Jus, Super Jus, Es, Milk Shake & Wedang Uwuh';
+    if ($menuGabungan->isNotEmpty()) {
+        $sisaKategori->put($judulGabungan, $menuGabungan);
+    }
+
+    if ($menuAddonsBuah->isNotEmpty()) {
+        $sisaKategori->put('Add-Ons Buah', $menuAddonsBuah);
+    }
+
+    if ($menuAddonsMakanan->isNotEmpty()) {
+        $sisaKategori->put('Add-Ons Makanan', $menuAddonsMakanan);
+    }
 @endphp
 
 <div>
@@ -56,8 +139,9 @@
                 </svg>
             </div>
         </div>
+
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            @forelse ($menuPerKategori as $kategori => $items)
+            @forelse ($sisaKategori as $kategori => $items)
                 <div class="border border-gray-200 rounded-lg p-4 space-y-3 bg-white shadow-sm">
                     <p class="uppercase font-bold text-[#565725] border-b pb-2">
                         {{ $kategori }}
@@ -91,6 +175,7 @@
                 <p class="text-sm text-gray-400">Belum ada data menu tersedia.</p>
             @endforelse
         </div>
+
         <div>
             <button type="submit" class="mt-4 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg transition">
                 Perbarui Laporan Penjualan Harian
@@ -99,6 +184,7 @@
     </form>
 </div>
 @endsection
+
 @push('scripts')
 <script>
     document.addEventListener('DOMContentLoaded', function () {
