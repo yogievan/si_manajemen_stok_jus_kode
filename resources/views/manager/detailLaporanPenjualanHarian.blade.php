@@ -1,7 +1,7 @@
 @extends('layout.dashboard')
-@section('web_title', 'Inventory Control Laporan Penjualan Kasir')
+@section('web_title', 'Store Manager Laporan Penjualan Kasir')
 @section('menu')
-    @include('layout.menu.inventoryControl')
+    @include('layout.menu.manager')
 @endsection
 @section('name_page', 'Detail Laporan Penjualan Harian')
 
