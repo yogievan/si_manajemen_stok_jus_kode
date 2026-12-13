@@ -29,10 +29,7 @@ class storeManagerController extends Controller
         $totalProduk = inventori::count();
         $totalMenu = menu::count();
         $tglDashboard = Carbon::now()->format('d F Y');
-        $laporanPenjualanHarian = laporanPenjualanHarian::with('details.menu')
-            ->orderBy('tgl_laporan_penjualan', 'desc')
-            ->orderBy('id', 'desc')
-            ->paginate(7);
+        $laporanPenjualanHarian = laporanPenjualanHarian::with('details.menu')->orderBy('tgl_laporan_penjualan', 'desc')->orderBy('id', 'desc')->paginate(7);
         $kategoriMenu = kategoriMenu::all();
         $laporanStokHarian = laporanStokHarian::orderBy('id', 'desc')->paginate(12);
         return view('manager.dashboard', compact('totalProduk', 'totalMenu', 'tglDashboard', 'laporanPenjualanHarian', 'kategoriMenu', 'laporanStokHarian'));
@@ -72,7 +69,6 @@ class storeManagerController extends Controller
         $uom = uom::all();
         $inventori = Inventori::with('uom')->get();
         $permintaanBahanBaku = permintaanBahanBaku::orderBy('id', 'desc')->get();
-
         $salesDateCol = null;
         if (Schema::hasTable('laporan_penjualan_harian')) {
             $salesCols = Schema::getColumnListing('laporan_penjualan_harian');
@@ -83,7 +79,6 @@ class storeManagerController extends Controller
                 }
             }
         }
-
         $recipeQtyCol = null;
         if (Schema::hasTable('detail_resep_menu')) {
             $recipeCols = Schema::getColumnListing('detail_resep_menu');
@@ -103,22 +98,13 @@ class storeManagerController extends Controller
             }
         }
         $penjualanHarianSpk = [];
-
         if ($salesDateCol !== null && $recipeQtyCol !== null) {
             $dateExpr = "ljp.`{$salesDateCol}`";
-
-            $rows = DB::table('detail_laporan_penjualan_harian as djp')
-                ->join('laporan_penjualan_harian as ljp', 'djp.id_laporan_penjualan', '=', 'ljp.id')
-                ->join('detail_resep_menu as drm', 'djp.id_menu', '=', 'drm.id_menu')
-                ->groupBy('drm.id_inventori', DB::raw("DATE({$dateExpr})"))
-                ->selectRaw("drm.id_inventori, DATE({$dateExpr}) as tgl, SUM(djp.jumlah_terjual * drm.`{$recipeQtyCol}`) as total_harian")
-                ->get();
-
+            $rows = DB::table('detail_laporan_penjualan_harian as djp')->join('laporan_penjualan_harian as ljp', 'djp.id_laporan_penjualan', '=', 'ljp.id')->join('detail_resep_menu as drm', 'djp.id_menu', '=', 'drm.id_menu')->groupBy('drm.id_inventori', DB::raw("DATE({$dateExpr})"))->selectRaw("drm.id_inventori, DATE({$dateExpr}) as tgl, SUM(djp.jumlah_terjual * drm.`{$recipeQtyCol}`) as total_harian")->get();
             foreach ($rows as $row) {
                 $penjualanHarianSpk[(int) $row->id_inventori][(string) $row->tgl] = (float) $row->total_harian;
             }
         }
-
         return view('manager.tambahLaporanPermintaanBahanBaku', compact(
             'inventori',
             'uom',
@@ -198,8 +184,9 @@ class storeManagerController extends Controller
     public function laporanKedatanganBahanBakuManager()
     {
         $kedatanganBahanBaku = kedatanganBahanBaku::orderBy('id', 'desc')->paginate(10);
-        $permintaanBahanBaku = permintaanBahanBaku::orderBy('id', 'desc')->where('approved_at', '!=', null)->paginate(10);
-        return view('manager.laporanKedatanganBahanBaku',compact('permintaanBahanBaku', 'kedatanganBahanBaku'));
+        $permintaanBahanBaku = permintaanBahanBaku::orderBy('id', 'desc')->whereNotNull('approved_at')->paginate(10);
+        $idPermintaanSudahAdaLaporan = kedatanganBahanBaku::whereNotNull('id_request')->pluck('id_request')->map(fn ($id) => (int) $id)->unique()->values()->all();
+        return view('manager.laporanKedatanganBahanBaku', compact('permintaanBahanBaku', 'kedatanganBahanBaku', 'idPermintaanSudahAdaLaporan'));
     }
 
     public function detailLaporanKedatanganBahanBakuManager($id)
@@ -238,10 +225,8 @@ class storeManagerController extends Controller
                 $laporanKedatanganBahanBaku = kedatanganBahanBaku::create([
                     'id_request' => $id,
                 ]);
-
                 foreach ($request->id_inventori as $key => $idInventori) {
                     $qtyKedatangan = (float) ($request->qty_kedatangan[$key] ?? 0);
-
                     kedatanganBahanBakuDetail::create([
                         'id_laporan_kedatangan' => $laporanKedatanganBahanBaku->id,
                         'id_inventori' => $idInventori,
@@ -259,7 +244,6 @@ class storeManagerController extends Controller
                     }
                 }
             });
-
             Alert::toast('Laporan Kedatangan Bahan Baku Berhasil di tambahakan!', 'success');
             return redirect()->route('manager.laporanKedatanganBahanBaku');
         } catch (\Throwable $e) {
@@ -302,7 +286,6 @@ class storeManagerController extends Controller
         kedatanganBahanBakuDetail::where('id_laporan_kedatangan', $id)->delete();
         foreach($request->id_inventori as $key => $id_inv){
             $qty_baru = $request->qty_kedatangan[$key] ?? 0;
-
             kedatanganBahanBakuDetail::create([
                 'id_laporan_kedatangan' => $id,
                 'id_inventori' => $id_inv,
@@ -318,7 +301,6 @@ class storeManagerController extends Controller
                 $inventoriBaru->save();
             }
         }
-
         Alert::toast('Laporan Kedatangan Bahan Baku Berhasil di rubah!','success');
         return redirect()->route('manager.laporanKedatanganBahanBaku', compact('kedatanganBahanBaku'));
     }
@@ -326,7 +308,6 @@ class storeManagerController extends Controller
     public function hapusLaporanKedatanganBahanBakuManager($id)
     {
         DB::beginTransaction();
-
         try {
             $kedatanganBahanBaku = kedatanganBahanBaku::findOrFail($id);
             $details = kedatanganBahanBakuDetail::where('id_laporan_kedatangan', $kedatanganBahanBaku->id)->get();
@@ -343,10 +324,8 @@ class storeManagerController extends Controller
                     }
                 }
             }
-
             kedatanganBahanBakuDetail::where('id_laporan_kedatangan', $kedatanganBahanBaku->id)->delete();
             $kedatanganBahanBaku->delete();
-
             DB::commit();
             Alert::toast('Laporan Kedatangan Bahan Baku dan stok berhasil dikembalikan!', 'success');
             return redirect()->route('manager.laporanKedatanganBahanBaku');
@@ -365,13 +344,8 @@ class storeManagerController extends Controller
     public function detailLaporanStokHarianManager($id)
     {
         $laporanStokHarian = laporanStokHarian::findOrFail($id);
-        $dataKedatangan = kedatanganBahanBakuDetail::whereMonth('tgl_kedatangan', $laporanStokHarian->bulan)
-            ->whereYear('tgl_kedatangan', $laporanStokHarian->tahun)
-            ->get();
-        $dataStok = laporanStokHarianDetail::from('detail_laporan_stok_harian as stok')
-            ->join('inventori as inv', 'stok.id_inventori', '=', 'inv.id')
-            ->whereMonth('stok.tgl_keluar', $laporanStokHarian->bulan)
-            ->whereYear('stok.tgl_keluar', $laporanStokHarian->tahun)
+        $dataKedatangan = kedatanganBahanBakuDetail::whereMonth('tgl_kedatangan', $laporanStokHarian->bulan)->whereYear('tgl_kedatangan', $laporanStokHarian->tahun)->get();
+        $dataStok = laporanStokHarianDetail::from('detail_laporan_stok_harian as stok')->join('inventori as inv', 'stok.id_inventori', '=', 'inv.id')->whereMonth('stok.tgl_keluar', $laporanStokHarian->bulan)->whereYear('stok.tgl_keluar', $laporanStokHarian->tahun)
             ->select(
                 'stok.id',
                 'stok.id_laporan_stok_harian',
@@ -385,16 +359,9 @@ class storeManagerController extends Controller
                 'stok.buah_prep',
                 'stok.buah_prep_rusak',
                 'stok.stok_akhir'
-            )
-            ->get();
-
-        $inventori = Inventori::with('uom')
-            ->orderBy('id_kategori', 'asc')
-            ->orderBy('id', 'asc')
-            ->get();
-
+            )->get();
+        $inventori = Inventori::with('uom')->orderBy('id_kategori', 'asc')->orderBy('id', 'asc')->get();
         $kategori = Kategori::all();
-
         $colorMap = [
             1 => 'bg-amber-200',
             2 => 'bg-blue-300',
@@ -403,10 +370,8 @@ class storeManagerController extends Controller
             5 => 'bg-black text-white',
             6 => 'bg-red-600 text-white',
         ];
-
         $uom = uom::all();
         $jumlahHari = \Carbon\Carbon::createFromDate($laporanStokHarian->tahun, $laporanStokHarian->bulan, 1)->daysInMonth;
-
         return view('manager.detailLaporanStockHarian', compact('laporanStokHarian','inventori','kategori','colorMap','uom','jumlahHari','dataStok','dataKedatangan'
         ));
     }
@@ -415,18 +380,8 @@ class storeManagerController extends Controller
         $laporanStokHarian = laporanStokHarian::findOrFail($id);
         $uom = uom::all();
         $kategori = Kategori::all();
-        $inventori = Inventori::with('uom')
-            ->where('id_kategori', '!=', 3)
-            ->orderBy('id_kategori', 'asc')
-            ->orderBy('id', 'asc')
-            ->get();
-
-        return view('manager.tambahLaporanPengeluaranStokBahanBaku', compact(
-            'inventori',
-            'uom',
-            'kategori',
-            'laporanStokHarian'
-        ));
+        $inventori = Inventori::with('uom')->where('id_kategori', '!=', 3)->orderBy('id_kategori', 'asc')->orderBy('id', 'asc') ->get();
+        return view('manager.tambahLaporanPengeluaranStokBahanBaku', compact('inventori','uom','kategori','laporanStokHarian'));
     }
 
     public function simpanTambahLaporanPengeluaranStokHarianBahanBakuManager(Request $request, $id)
@@ -436,33 +391,14 @@ class storeManagerController extends Controller
             'id_inventori' => 'required|array',
             'stok_keluar' => 'required|array',
         ]);
-
         DB::beginTransaction();
-
         try {
             $tglRequest = Carbon::parse($request->tgl_keluar)->format('Y-m-d');
-            $idBuah = Inventori::where('id_kategori', 3)
-                ->orWhere('nama_barang', 'LIKE', '%(Buah Utuh)%')
-                ->orWhere('nama_barang', 'LIKE', '%(Buah Prep)%')
-                ->pluck('id')
-                ->map(fn ($v) => (int) $v)
-                ->all();
-
-            $idBahanBakuForm = collect($request->id_inventori)
-                ->filter()
-                ->map(fn ($v) => (int) $v)
-                ->reject(fn ($v) => in_array($v, $idBuah, true))
-                ->values()
-                ->all();
-            $detailLama = laporanStokHarianDetail::where('id_laporan_stok_harian', $id)
-                ->whereDate('tgl_keluar', $tglRequest)
-                ->whereNotIn('id_inventori', $idBuah)
-                ->when(!empty($idBahanBakuForm), fn ($q) => $q->whereIn('id_inventori', $idBahanBakuForm))
-                ->get();
-
+            $idBuah = Inventori::where('id_kategori', 3)->orWhere('nama_barang', 'LIKE', '%(Buah Utuh)%')->orWhere('nama_barang', 'LIKE', '%(Buah Prep)%')->pluck('id')->map(fn ($v) => (int) $v)->all();
+            $idBahanBakuForm = collect($request->id_inventori)->filter()->map(fn ($v) => (int) $v)->reject(fn ($v) => in_array($v, $idBuah, true))->values()->all();
+            $detailLama = laporanStokHarianDetail::where('id_laporan_stok_harian', $id)->whereDate('tgl_keluar', $tglRequest)->whereNotIn('id_inventori', $idBuah)->when(!empty($idBahanBakuForm), fn ($q) => $q->whereIn('id_inventori', $idBahanBakuForm))->get();
             foreach ($detailLama as $lama) {
                 $qtyLama = (float) ($lama->stok_keluar ?? 0);
-
                 if ($lama->id_inventori && $qtyLama > 0) {
                     $invLama = Inventori::lockForUpdate()->find($lama->id_inventori);
                     if ($invLama) {
@@ -472,35 +408,25 @@ class storeManagerController extends Controller
                     }
                 }
             }
-
             if ($detailLama->isNotEmpty()) {
-                laporanStokHarianDetail::where('id_laporan_stok_harian', $id)
-                    ->whereDate('tgl_keluar', $tglRequest)
-                    ->whereNotIn('id_inventori', $idBuah)
-                    ->when(!empty($idBahanBakuForm), fn ($q) => $q->whereIn('id_inventori', $idBahanBakuForm))
-                    ->delete();
+                laporanStokHarianDetail::where('id_laporan_stok_harian', $id)->whereDate('tgl_keluar', $tglRequest)->whereNotIn('id_inventori', $idBuah)->when(!empty($idBahanBakuForm), fn ($q) => $q->whereIn('id_inventori', $idBahanBakuForm))->delete();
             }
             foreach ($request->id_inventori as $key => $idInv) {
                 $idInvInt = $idInv ? (int) $idInv : 0;
                 if (!$idInvInt || in_array($idInvInt, $idBuah, true)) {
                     continue;
                 }
-
                 $rawQty = isset($request->stok_keluar[$key]) ? str_replace(',', '.', $request->stok_keluar[$key]) : 0;
                 $qtyBaru = is_numeric($rawQty) ? (float) $rawQty : 0.0;
-
                 if ($qtyBaru <= 0) {
                     continue;
                 }
-
                 $inventori = Inventori::lockForUpdate()->find($idInvInt);
                 if (!$inventori) {
                     continue;
                 }
-
                 $stokSekarang = (float) $inventori->stok;
                 $stokAkhir = $stokSekarang - $qtyBaru;
-
                 laporanStokHarianDetail::create([
                     'id_laporan_stok_harian' => $id,
                     'id_inventori' => $idInvInt,
@@ -513,16 +439,13 @@ class storeManagerController extends Controller
                     'buah_prep_rusak' => 0,
                     'stok_akhir' => $stokAkhir,
                 ]);
-
                 $inventori->update([
                     'stok' => $stokAkhir,
                 ]);
             }
-
             DB::commit();
             Alert::toast('Laporan Pengeluaran Stok Harian Bahan Baku berhasil disimpan!', 'success');
             return redirect()->route('manager.laporanStokHarian.detail', ['id' => $id]);
-
         } catch (\Throwable $e) {
             DB::rollBack();
             Alert::toast('Gagal menyimpan laporan Pengeluaran Stok Bahan Baku: ' . $e->getMessage(), 'error');
@@ -533,26 +456,15 @@ class storeManagerController extends Controller
     public function editLaporanPengeluaranStokHarianBahanBakuManager($id, $tanggal)
     {
         $laporanStokHarian = LaporanStokHarian::findOrFail($id);
-
-        $inventori = Inventori::with('uom')
-            ->where('id_kategori', '!=', 3)
-            ->orderBy('id_kategori', 'asc')
-            ->orderBy('id', 'asc')
-            ->get();
-
+        $inventori = Inventori::with('uom')->where('id_kategori', '!=', 3)->orderBy('id_kategori', 'asc')->orderBy('id', 'asc')->get();
         $idBahanBaku = $inventori->pluck('id')->toArray();
         $tanggalEdit = \Carbon\Carbon::parse($tanggal)->format('Y-m-d');
-
-        $detailLaporan = laporanStokHarianDetail::where('id_laporan_stok_harian', $id)
-            ->whereDate('tgl_keluar', $tanggalEdit)
-            ->whereIn('id_inventori', $idBahanBaku)
-            ->get();
-
+        $detailLaporan = laporanStokHarianDetail::where('id_laporan_stok_harian', $id)->whereDate('tgl_keluar', $tanggalEdit)->whereIn('id_inventori', $idBahanBaku)->get();
         return view('manager.editLaporanPengeluaranStokBahanBaku', [
             'laporanStokHarian' => $laporanStokHarian,
-            'inventori'         => $inventori,
-            'detailLaporan'     => $detailLaporan,
-            'tanggal_edit'      => $tanggalEdit,
+            'inventori' => $inventori,
+            'detailLaporan' => $detailLaporan,
+            'tanggal_edit' => $tanggalEdit,
         ]);
     }
 
@@ -562,34 +474,14 @@ class storeManagerController extends Controller
             'id_inventori' => 'required|array',
             'stok_keluar'  => 'required|array',
         ]);
-
         DB::beginTransaction();
-
         try {
             $tglKeluar = \Carbon\Carbon::parse($tanggal)->format('Y-m-d');
-
-            $idBuah = Inventori::where('id_kategori', 3)
-                ->orWhere('nama_barang', 'LIKE', '%(Buah Utuh)%')
-                ->orWhere('nama_barang', 'LIKE', '%(Buah Prep)%')
-                ->pluck('id')
-                ->map(fn ($v) => (int) $v)
-                ->all();
-
-            $idBahanBakuForm = collect($request->id_inventori)
-                ->filter()
-                ->map(fn ($v) => (int) $v)
-                ->reject(fn ($v) => in_array($v, $idBuah, true))
-                ->values()
-                ->all();
-            $dataLama = laporanStokHarianDetail::where('id_laporan_stok_harian', $id)
-                ->whereDate('tgl_keluar', $tglKeluar)
-                ->whereNotIn('id_inventori', $idBuah)
-                ->when(!empty($idBahanBakuForm), fn ($q) => $q->whereIn('id_inventori', $idBahanBakuForm))
-                ->get();
-
+            $idBuah = Inventori::where('id_kategori', 3)->orWhere('nama_barang', 'LIKE', '%(Buah Utuh)%')->orWhere('nama_barang', 'LIKE', '%(Buah Prep)%')->pluck('id')->map(fn ($v) => (int) $v)->all();
+            $idBahanBakuForm = collect($request->id_inventori)->filter()->map(fn ($v) => (int) $v)->reject(fn ($v) => in_array($v, $idBuah, true))->values()->all();
+            $dataLama = laporanStokHarianDetail::where('id_laporan_stok_harian', $id)->whereDate('tgl_keluar', $tglKeluar)->whereNotIn('id_inventori', $idBuah)->when(!empty($idBahanBakuForm), fn ($q) => $q->whereIn('id_inventori', $idBahanBakuForm))->get();
             foreach ($dataLama as $lama) {
                 $qtyLama = (float) ($lama->stok_keluar ?? 0);
-
                 if ($lama->id_inventori && $qtyLama > 0) {
                     $inventoriMaster = Inventori::lockForUpdate()->find($lama->id_inventori);
                     if ($inventoriMaster) {
@@ -598,7 +490,6 @@ class storeManagerController extends Controller
                         ]);
                     }
                 }
-
                 $lama->delete();
             }
             foreach ($request->id_inventori as $key => $idInv) {
@@ -606,22 +497,17 @@ class storeManagerController extends Controller
                 if (!$idInvInt || in_array($idInvInt, $idBuah, true)) {
                     continue;
                 }
-
                 $rawQty = isset($request->stok_keluar[$key]) ? str_replace(',', '.', $request->stok_keluar[$key]) : 0;
                 $qtyBaru = is_numeric($rawQty) ? (float) $rawQty : 0.0;
-
                 if ($qtyBaru <= 0) {
                     continue;
                 }
-
                 $inventoriMaster = Inventori::lockForUpdate()->find($idInvInt);
                 if (!$inventoriMaster) {
                     continue;
                 }
-
                 $stokSekarang = (float) $inventoriMaster->stok;
                 $stokAkhir = $stokSekarang - $qtyBaru;
-
                 laporanStokHarianDetail::create([
                     'id_laporan_stok_harian' => $id,
                     'id_inventori' => $idInvInt,
@@ -639,11 +525,9 @@ class storeManagerController extends Controller
                     'stok' => $stokAkhir,
                 ]);
             }
-
             DB::commit();
             Alert::toast('Data Laporan Bahan Baku Berhasil Diperbarui!', 'success');
             return redirect()->route('manager.laporanStokHarian.detail', ['id' => $id]);
-
         } catch (\Throwable $e) {
             DB::rollBack();
             Alert::toast('Gagal update data: ' . $e->getMessage(), 'error');
@@ -658,7 +542,6 @@ class storeManagerController extends Controller
         $kategori = Kategori::all();
         $inventori = Inventori::with('uom')->get();
         $inventoriBuah = Inventori::where('id_kategori', 3)->get();
-
         return view('manager.tambahLaporanPengeluaranStokBuah', compact('inventori','inventoriBuah','uom','laporanStokHarian'));
     }
 
@@ -669,104 +552,56 @@ class storeManagerController extends Controller
             'utuh' => 'nullable|array',
             'prep' => 'nullable|array',
         ]);
-
         DB::beginTransaction();
-
         try {
             $tglKeluar = \Carbon\Carbon::parse($request->tgl_keluar)->format('Y-m-d');
-
-            $idUtuhForm = collect($request->input('utuh', []))
-                ->pluck('id_inventori')
-                ->filter()
-                ->map(fn ($v) => (int) $v)
-                ->all();
-
-            $idPrepForm = collect($request->input('prep', []))
-                ->pluck('id_inventori')
-                ->filter()
-                ->map(fn ($v) => (int) $v)
-                ->all();
-
-            $idBuahMaster = Inventori::where('id_kategori', 3)
-                ->where(function ($q) {
-                    $q->where('nama_barang', 'LIKE', '%(Buah Utuh)%')
-                    ->orWhere('nama_barang', 'LIKE', '%(Buah Prep)%');
-                })
-                ->pluck('id')
-                ->map(fn ($v) => (int) $v)
-                ->all();
-
+            $idUtuhForm = collect($request->input('utuh', []))->pluck('id_inventori')->filter()->map(fn ($v) => (int) $v)->all();
+            $idPrepForm = collect($request->input('prep', []))->pluck('id_inventori')->filter()->map(fn ($v) => (int) $v)->all();
+            $idBuahMaster = Inventori::where('id_kategori', 3)->where(function ($q) {$q->where('nama_barang', 'LIKE', '%(Buah Utuh)%')->orWhere('nama_barang', 'LIKE', '%(Buah Prep)%');})->pluck('id')->map(fn ($v) => (int) $v)->all();
             $targetIdBuah = array_values(array_unique(array_merge($idUtuhForm, $idPrepForm, $idBuahMaster)));
-
-            $detailLama = laporanStokHarianDetail::where('id_laporan_stok_harian', $id)
-                ->whereDate('tgl_keluar', $tglKeluar)
-                ->whereIn('id_inventori', $targetIdBuah)
-                ->where(function ($q) {
-                    $q->whereNull('stok_keluar')->orWhere('stok_keluar', '<=', 0);
-                })
-                ->get();
-
+            $detailLama = laporanStokHarianDetail::where('id_laporan_stok_harian', $id)->whereDate('tgl_keluar', $tglKeluar)->whereIn('id_inventori', $targetIdBuah)->where(function ($q) {$q->whereNull('stok_keluar')->orWhere('stok_keluar', '<=', 0);})->get();
             foreach ($detailLama as $lama) {
                 if (!$lama->id_inventori) {
                     continue;
                 }
-
                 $invLama = Inventori::lockForUpdate()->find($lama->id_inventori);
                 if (!$invLama) {
                     continue;
                 }
-
                 $susutLama = (float) ($lama->buah_susut ?? 0);
                 $utuhLama = (float) ($lama->keluar_buah_utuh ?? 0);
                 $rusakLama = (float) ($lama->buah_tidak_bisa_digunakan ?? 0);
                 $prepLama = (float) ($lama->buah_prep ?? 0);
-
                 $stokDipulihkan = (float) $invLama->stok;
-
                 if ($susutLama > 0 || $utuhLama > 0 || $rusakLama > 0) {
                     $stokDipulihkan += ($susutLama + $utuhLama + $rusakLama);
                 }
-
                 if ($prepLama > 0) {
                     $stokDipulihkan -= $prepLama;
                 }
-
                 $invLama->update([
                     'stok' => $stokDipulihkan,
                 ]);
             }
-
             if ($detailLama->isNotEmpty()) {
-                laporanStokHarianDetail::where('id_laporan_stok_harian', $id)
-                    ->whereDate('tgl_keluar', $tglKeluar)
-                    ->whereIn('id_inventori', $targetIdBuah)
-                    ->where(function ($q) {
-                        $q->whereNull('stok_keluar')->orWhere('stok_keluar', '<=', 0);
-                    })
-                    ->delete();
+                laporanStokHarianDetail::where('id_laporan_stok_harian', $id)->whereDate('tgl_keluar', $tglKeluar)->whereIn('id_inventori', $targetIdBuah)->where(function ($q) {$q->whereNull('stok_keluar')->orWhere('stok_keluar', '<=', 0);})->delete();
             }
-
             foreach ($request->input('utuh', []) as $row) {
                 $idInv = $row['id_inventori'] ?? null;
                 if (!$idInv) {
                     continue;
                 }
-
                 $inventoriMaster = Inventori::lockForUpdate()->find($idInv);
                 if (!$inventoriMaster) {
                     continue;
                 }
-
                 $rawSusut = isset($row['buah_susut']) ? str_replace(',', '.', $row['buah_susut']) : 0;
                 $rawUtuh  = isset($row['keluar_buah_utuh']) ? str_replace(',', '.', $row['keluar_buah_utuh']) : 0;
                 $rawRusak = isset($row['buah_tidak_bisa_digunakan']) ? str_replace(',', '.', $row['buah_tidak_bisa_digunakan']) : 0;
-
                 $susut = is_numeric($rawSusut) ? (float) $rawSusut : 0.0;
                 $utuh  = is_numeric($rawUtuh) ? (float) $rawUtuh : 0.0;
                 $rusak = is_numeric($rawRusak) ? (float) $rawRusak : 0.0;
-
                 $stokAkhir = (float) $inventoriMaster->stok - ($susut + $utuh + $rusak);
-
                 laporanStokHarianDetail::create([
                     'id_laporan_stok_harian' => $id,
                     'id_inventori' => $idInv,
@@ -779,31 +614,24 @@ class storeManagerController extends Controller
                     'buah_prep_rusak' => 0,
                     'stok_akhir' => $stokAkhir,
                 ]);
-
                 $inventoriMaster->update([
                     'stok' => $stokAkhir,
                 ]);
             }
-
             foreach ($request->input('prep', []) as $row) {
                 $idInv = $row['id_inventori'] ?? null;
                 if (!$idInv) {
                     continue;
                 }
-
                 $inventoriMaster = Inventori::lockForUpdate()->find($idInv);
                 if (!$inventoriMaster) {
                     continue;
                 }
-
-                $rawPrep      = isset($row['buah_prep']) ? str_replace(',', '.', $row['buah_prep']) : 0;
+                $rawPrep = isset($row['buah_prep']) ? str_replace(',', '.', $row['buah_prep']) : 0;
                 $rawPrepRusak = isset($row['buah_prep_rusak']) ? str_replace(',', '.', $row['buah_prep_rusak']) : 0;
-
-                $prep      = is_numeric($rawPrep) ? (float) $rawPrep : 0.0;
+                $prep = is_numeric($rawPrep) ? (float) $rawPrep : 0.0;
                 $prepRusak = is_numeric($rawPrepRusak) ? (float) $rawPrepRusak : 0.0;
-
                 $stokAkhir = (float) $inventoriMaster->stok + $prep;
-
                 laporanStokHarianDetail::create([
                     'id_laporan_stok_harian' => $id,
                     'id_inventori' => $idInv,
@@ -816,16 +644,13 @@ class storeManagerController extends Controller
                     'buah_prep_rusak' => $prepRusak,
                     'stok_akhir' => $stokAkhir,
                 ]);
-
                 $inventoriMaster->update([
                     'stok' => $stokAkhir,
                 ]);
             }
-
             DB::commit();
             Alert::toast('Laporan Pengeluaran Buah Berhasil disimpan!', 'success');
             return redirect()->route('manager.laporanStokHarian.detail', ['id' => $id]);
-
         } catch (\Throwable $e) {
             DB::rollBack();
             Alert::toast('Gagal menyimpan laporan Pengeluaran Buah: ' . $e->getMessage(), 'error');
@@ -836,31 +661,20 @@ class storeManagerController extends Controller
     public function editLaporanPengeluaranStokHarianBuahManager($id, $tanggal)
     {
         $laporanStokHarian = LaporanStokHarian::findOrFail($id);
-
-        $inventori = Inventori::with('uom')
-            ->where('id_kategori', 3)
-            ->orderBy('id', 'asc')
-            ->get();
-
+        $inventori = Inventori::with('uom')->where('id_kategori', 3)->orderBy('id', 'asc')->get();
         $inventoriBuah = $inventori->filter(function ($item) {
             $nama = strtolower($item->nama_barang ?? '');
             return str_contains($nama, 'buah utuh') || str_contains($nama, 'buah prep');
         })->values();
-
         $idBuah = $inventoriBuah->pluck('id')->toArray();
         $tanggalEdit = \Carbon\Carbon::parse($tanggal)->format('Y-m-d');
-
-        $detailLaporan = laporanStokHarianDetail::where('id_laporan_stok_harian', $id)
-            ->whereDate('tgl_keluar', $tanggalEdit)
-            ->whereIn('id_inventori', $idBuah)
-            ->get();
-
+        $detailLaporan = laporanStokHarianDetail::where('id_laporan_stok_harian', $id)->whereDate('tgl_keluar', $tanggalEdit)->whereIn('id_inventori', $idBuah)->get();
         return view('manager.editLaporanPengeluaranStokBuah', [
             'laporanStokHarian' => $laporanStokHarian,
-            'inventori'         => $inventori,
-            'inventoriBuah'     => $inventoriBuah,
-            'detailLaporan'     => $detailLaporan,
-            'tanggal_edit'      => $tanggalEdit,
+            'inventori' => $inventori,
+            'inventoriBuah' => $inventoriBuah,
+            'detailLaporan' => $detailLaporan,
+            'tanggal_edit' => $tanggalEdit,
         ]);
     }
 
@@ -870,60 +684,27 @@ class storeManagerController extends Controller
             'utuh' => 'nullable|array',
             'prep' => 'nullable|array',
         ]);
-
         DB::beginTransaction();
-
         try {
             $tglRequest = \Carbon\Carbon::parse($tanggal)->format('Y-m-d');
-
-            $idUtuhForm = collect($request->input('utuh', []))
-                ->pluck('id_inventori')
-                ->filter()
-                ->map(fn ($v) => (int) $v)
-                ->all();
-
-            $idPrepForm = collect($request->input('prep', []))
-                ->pluck('id_inventori')
-                ->filter()
-                ->map(fn ($v) => (int) $v)
-                ->all();
-
-            $idBuahMaster = Inventori::where('id_kategori', 3)
-                ->where(function ($q) {
-                    $q->where('nama_barang', 'LIKE', '%(Buah Utuh)%')
-                    ->orWhere('nama_barang', 'LIKE', '%(Buah Prep)%');
-                })
-                ->pluck('id')
-                ->map(fn ($v) => (int) $v)
-                ->all();
-
+            $idUtuhForm = collect($request->input('utuh', []))->pluck('id_inventori')->filter()->map(fn ($v) => (int) $v)->all();
+            $idPrepForm = collect($request->input('prep', []))->pluck('id_inventori')->filter()->map(fn ($v) => (int) $v)->all();
+            $idBuahMaster = Inventori::where('id_kategori', 3)->where(function ($q) {$q->where('nama_barang', 'LIKE', '%(Buah Utuh)%')->orWhere('nama_barang', 'LIKE', '%(Buah Prep)%');})->pluck('id')->map(fn ($v) => (int) $v)->all();
             $targetIdBuah = array_values(array_unique(array_merge($idUtuhForm, $idPrepForm, $idBuahMaster)));
-
-            $dataLama = laporanStokHarianDetail::where('id_laporan_stok_harian', $id)
-                ->whereDate('tgl_keluar', $tglRequest)
-                ->when(!empty($targetIdBuah), fn ($q) => $q->whereIn('id_inventori', $targetIdBuah))
-                ->where(function ($q) {
-                    $q->whereNull('stok_keluar')->orWhere('stok_keluar', '<=', 0);
-                })
-                ->get();
-
+            $dataLama = laporanStokHarianDetail::where('id_laporan_stok_harian', $id)->whereDate('tgl_keluar', $tglRequest)->when(!empty($targetIdBuah), fn ($q) => $q->whereIn('id_inventori', $targetIdBuah))->where(function ($q) {$q->whereNull('stok_keluar')->orWhere('stok_keluar', '<=', 0);})->get();
             foreach ($dataLama as $lama) {
                 if (!$lama->id_inventori) {
                     continue;
                 }
-
                 $invLama = Inventori::lockForUpdate()->find($lama->id_inventori);
                 if (!$invLama) {
                     continue;
                 }
-
                 $susutLama = (float) ($lama->buah_susut ?? 0);
                 $utuhLama = (float) ($lama->keluar_buah_utuh ?? 0);
                 $rusakLama = (float) ($lama->buah_tidak_bisa_digunakan ?? 0);
                 $prepLama = (float) ($lama->buah_prep ?? 0);
-
                 $stokDipulihkan = (float) $invLama->stok;
-
                 if ($susutLama > 0 || $utuhLama > 0 || $rusakLama > 0) {
                     $stokDipulihkan += ($susutLama + $utuhLama + $rusakLama);
                 }
@@ -936,38 +717,25 @@ class storeManagerController extends Controller
                     'stok' => $stokDipulihkan,
                 ]);
             }
-
             if ($dataLama->isNotEmpty()) {
-                laporanStokHarianDetail::where('id_laporan_stok_harian', $id)
-                    ->whereDate('tgl_keluar', $tglRequest)
-                    ->when(!empty($targetIdBuah), fn ($q) => $q->whereIn('id_inventori', $targetIdBuah))
-                    ->where(function ($q) {
-                        $q->whereNull('stok_keluar')->orWhere('stok_keluar', '<=', 0);
-                    })
-                    ->delete();
+                laporanStokHarianDetail::where('id_laporan_stok_harian', $id)->whereDate('tgl_keluar', $tglRequest)->when(!empty($targetIdBuah), fn ($q) => $q->whereIn('id_inventori', $targetIdBuah))->where(function ($q) {$q->whereNull('stok_keluar')->orWhere('stok_keluar', '<=', 0);})->delete();
             }
-
             foreach ($request->input('utuh', []) as $row) {
                 $idInv = $row['id_inventori'] ?? null;
                 if (!$idInv) {
                     continue;
                 }
-
                 $inventoriMaster = Inventori::lockForUpdate()->find($idInv);
                 if (!$inventoriMaster) {
                     continue;
                 }
-
                 $rawSusut = isset($row['buah_susut']) ? str_replace(',', '.', $row['buah_susut']) : 0;
                 $rawUtuh  = isset($row['keluar_buah_utuh']) ? str_replace(',', '.', $row['keluar_buah_utuh']) : 0;
                 $rawRusak = isset($row['buah_tidak_bisa_digunakan']) ? str_replace(',', '.', $row['buah_tidak_bisa_digunakan']) : 0;
-
                 $susut = is_numeric($rawSusut) ? (float) $rawSusut : 0.0;
                 $utuh  = is_numeric($rawUtuh) ? (float) $rawUtuh : 0.0;
                 $rusak = is_numeric($rawRusak) ? (float) $rawRusak : 0.0;
-
                 $stokAkhir = (float) $inventoriMaster->stok - ($susut + $utuh + $rusak);
-
                 laporanStokHarianDetail::create([
                     'id_laporan_stok_harian' => $id,
                     'id_inventori' => $idInv,
@@ -980,7 +748,6 @@ class storeManagerController extends Controller
                     'buah_prep_rusak' => 0,
                     'stok_akhir' => $stokAkhir,
                 ]);
-
                 $inventoriMaster->update([
                     'stok' => $stokAkhir,
                 ]);
@@ -991,18 +758,14 @@ class storeManagerController extends Controller
                 if (!$idInv) {
                     continue;
                 }
-
                 $inventoriMaster = Inventori::lockForUpdate()->find($idInv);
                 if (!$inventoriMaster) {
                     continue;
                 }
-
                 $rawPrep      = isset($row['buah_prep']) ? str_replace(',', '.', $row['buah_prep']) : 0;
                 $rawPrepRusak = isset($row['buah_prep_rusak']) ? str_replace(',', '.', $row['buah_prep_rusak']) : 0;
-
                 $prep      = is_numeric($rawPrep) ? (float) $rawPrep : 0.0;
                 $prepRusak = is_numeric($rawPrepRusak) ? (float) $rawPrepRusak : 0.0;
-
                 $stokAkhir = (float) $inventoriMaster->stok + $prep;
 
                 laporanStokHarianDetail::create([
@@ -1035,10 +798,7 @@ class storeManagerController extends Controller
     }
     public function laporanPenjualanHarianManager()
     {
-        $laporanPenjualanHarian = laporanPenjualanHarian::with('details.menu')
-        ->orderBy('tgl_laporan_penjualan', 'desc')
-        ->orderBy('id', 'desc')
-        ->paginate(30);
+        $laporanPenjualanHarian = laporanPenjualanHarian::with('details.menu')->orderBy('tgl_laporan_penjualan', 'desc')->orderBy('id', 'desc')->paginate(30);
         $kategoriMenu = kategoriMenu::all();
         return view('manager.laporanPenjualanHarian', compact('laporanPenjualanHarian', 'kategoriMenu'));
     }

@@ -31,10 +31,7 @@ class inventoryControlController extends Controller
         $tglDashboard = Carbon::now()->format('d F Y');
         $permintaanBahanBaku = permintaanBahanBaku::where('approved_at', null)->paginate(5);
         $kedatanganBahanBaku = kedatanganBahanBaku::where('approved_at', null)->paginate(5);
-        $laporanPenjualanHarian = laporanPenjualanHarian::with('details.menu')
-        ->orderBy('tgl_laporan_penjualan', 'desc')
-        ->orderBy('id', 'desc')
-        ->paginate(7);
+        $laporanPenjualanHarian = laporanPenjualanHarian::with('details.menu')->orderBy('tgl_laporan_penjualan', 'desc')->orderBy('id', 'desc')->paginate(7);
         $kategoriMenu = kategoriMenu::all();
         return view('inventoryControl.dasboard', compact('totalProduk', 'totalMenu', 'tglDashboard', 'permintaanBahanBaku', 'kedatanganBahanBaku', 'laporanPenjualanHarian', 'kategoriMenu'));
     }
@@ -73,7 +70,6 @@ class inventoryControlController extends Controller
             'qty_by_uom' => $request->qty_by_uom ?? 0,
             'lead_time' => $request->lead_time ?? 0,
         ]);
-
         Alert::toast('Bahan Baku Berhasil ditambahkan!', 'success');
         return redirect()->route('inventoryControl.inventori');
     }
@@ -92,9 +88,7 @@ class inventoryControlController extends Controller
             'safety_stock' => 'nullable|numeric|min:0',
             'reorder_point' => 'nullable|numeric|min:0',
         ]);
-
         $item = inventori::findOrFail($request->id);
-
         $item->update([
             'nama_barang' => $request->nama_barang,
             'id_kategori' => $request->id_kategori,
@@ -106,7 +100,6 @@ class inventoryControlController extends Controller
             'safety_stock' => $request->safety_stock,
             'reorder_point' => $request->reorder_point,
         ]);
-
         Alert::toast('Bahan Baku Berhasil diperbarui', 'success');
         return redirect()->route('inventoryControl.inventori');
     }
@@ -115,7 +108,6 @@ class inventoryControlController extends Controller
     {
         $inventori = inventori::findOrFail($id);
         $inventori->delete();
-
         Alert::toast('Bahan Baku Berhasil dihapus!', 'success');
         return redirect()->route('inventoryControl.inventori');
     }
@@ -153,7 +145,6 @@ class inventoryControlController extends Controller
         $permintaanBahanBaku->update([
             'approved_at' => now(),
         ]);
-
         foreach ($request->id_detail as $key => $detailId) {
             $detail = PermintaanBahanBakuDetail::find($detailId);
             if ($detail) {
@@ -162,7 +153,6 @@ class inventoryControlController extends Controller
                 $detail->keterangan_purchasing = $request->keterangan_purchasing[$key] ?? null;
                 $detail->save();
             }
-
         }
         Alert::toast('Validasi Pengajuan Permintaan Bahan Baku Berhasil!','success');
         return redirect()->route('inventoryControl.laporanPermintaanBahanBaku');
@@ -185,13 +175,12 @@ class inventoryControlController extends Controller
     }
     public function validasiLaporanKedatanganBahanBakuInventoryControl($id)
     {
-        $uom = uom::all();
         $inventori = inventori::with('uom')->get();
         $kedatanganBahanBaku = kedatanganBahanBaku::findOrFail($id);
         $kedatanganBahanBakuDetail = kedatanganBahanBakuDetail::where('id_laporan_kedatangan', $id)->get();
         $permintaanBahanBaku = permintaanBahanBaku::findOrFail($kedatanganBahanBaku->id_request);
         $permintaanBahanBakuDetail = permintaanBahanBakuDetail::where('id_laporan_permintaan', $kedatanganBahanBaku->id_request)->get();
-        return view('inventoryControl.validasiLaporanKedatanganBahanBaku', compact('inventori', 'uom', 'kedatanganBahanBaku', 'kedatanganBahanBakuDetail', 'permintaanBahanBaku', 'permintaanBahanBakuDetail'));
+        return view('inventoryControl.validasiLaporanKedatanganBahanBaku', compact('inventori','kedatanganBahanBaku','kedatanganBahanBakuDetail','permintaanBahanBaku','permintaanBahanBakuDetail'));
     }
     public function simpanValidasiLaporanKedatanganBahanBakuInventoryControl(Request $request, $id)
     {
@@ -206,7 +195,6 @@ class inventoryControlController extends Controller
         $kedatanganBahanBaku->update([
             'approved_at' => now(),
         ]);
-
         foreach ($request->id_detail as $key => $detailId) {
             $detail = kedatanganBahanBakuDetail::find($detailId);
             if ($detail) {
@@ -236,13 +224,8 @@ class inventoryControlController extends Controller
     public function detailLaporanStokHarianInventoryControl($id)
     {
         $laporanStokHarian = laporanStokHarian::findOrFail($id);
-        $dataKedatangan = kedatanganBahanBakuDetail::whereMonth('tgl_kedatangan', $laporanStokHarian->bulan)
-            ->whereYear('tgl_kedatangan', $laporanStokHarian->tahun)
-            ->get();
-        $dataStok = laporanStokHarianDetail::from('detail_laporan_stok_harian as stok')
-            ->join('inventori as inv', 'stok.id_inventori', '=', 'inv.id')
-            ->whereMonth('stok.tgl_keluar', $laporanStokHarian->bulan)
-            ->whereYear('stok.tgl_keluar', $laporanStokHarian->tahun)
+        $dataKedatangan = kedatanganBahanBakuDetail::whereMonth('tgl_kedatangan', $laporanStokHarian->bulan)->whereYear('tgl_kedatangan', $laporanStokHarian->tahun)->get();
+        $dataStok = laporanStokHarianDetail::from('detail_laporan_stok_harian as stok')->join('inventori as inv', 'stok.id_inventori', '=', 'inv.id')->whereMonth('stok.tgl_keluar', $laporanStokHarian->bulan)->whereYear('stok.tgl_keluar', $laporanStokHarian->tahun)
             ->select(
                 'stok.id',
                 'stok.id_laporan_stok_harian',
@@ -256,16 +239,9 @@ class inventoryControlController extends Controller
                 'stok.buah_prep',
                 'stok.buah_prep_rusak',
                 'stok.stok_akhir'
-            )
-            ->get();
-
-        $inventori = Inventori::with('uom')
-            ->orderBy('id_kategori', 'asc')
-            ->orderBy('id', 'asc')
-            ->get();
-
+            )->get();
+        $inventori = Inventori::with('uom')->orderBy('id_kategori', 'asc')->orderBy('id', 'asc')->get();
         $kategori = Kategori::all();
-
         $colorMap = [
             1 => 'bg-amber-200',
             2 => 'bg-blue-300',
@@ -274,12 +250,9 @@ class inventoryControlController extends Controller
             5 => 'bg-black text-white',
             6 => 'bg-red-600 text-white',
         ];
-
         $uom = uom::all();
         $jumlahHari = \Carbon\Carbon::createFromDate($laporanStokHarian->tahun, $laporanStokHarian->bulan, 1)->daysInMonth;
-
-        return view('inventoryControl.detailLaporanStokHarian', compact('laporanStokHarian','inventori','kategori','colorMap','uom','jumlahHari','dataStok','dataKedatangan'
-        ));
+        return view('inventoryControl.detailLaporanStokHarian', compact('laporanStokHarian','inventori','kategori','colorMap','uom','jumlahHari','dataStok','dataKedatangan'));
     }
 
     public function hapusLaporanStokHarianInventoryControl($id)
@@ -333,14 +306,12 @@ class inventoryControlController extends Controller
             $tgl = Carbon::parse($validated['tgl_laporan_penjualan'])->format('Y-m-d');
             $idsMenu = $validated['id_menu'];
             $jumlahTerjual = $validated['jumlah_terjual'];
-
             DB::transaction(function () use ($tgl, $idsMenu, $jumlahTerjual) {
                 $laporan = laporanPenjualanHarian::create([
                     'tgl_laporan_penjualan' => $tgl,
                 ]);
                 $now = now();
                 $rowsDetail = [];
-
                 foreach ($idsMenu as $index => $idMenu) {
                     $rowsDetail[] = [
                         'id_laporan_penjualan' => $laporan->id,
@@ -355,7 +326,6 @@ class inventoryControlController extends Controller
                     laporanPenjualanHarianDetail::insert($rowsDetail);
                 }
             });
-
             Alert::toast('Laporan Penjualan Harian Berhasil ditambahkan!', 'success');
             return redirect()->route('inventoryControl.laporanPenjualanHarian');
         } catch (\Throwable $e) {
@@ -368,12 +338,10 @@ class inventoryControlController extends Controller
     {
         $laporanPenjualanHarian = laporanPenjualanHarian::with('details')->findOrFail($id);
         $tglEdit = Carbon::parse($laporanPenjualanHarian->tgl_laporan_penjualan)->format('Y-m-d');
-
         $menu = menu::with('kategori')->orderBy('id_kategori')->get();
         $menuPerKategori = $menu->groupBy(function ($item) {
             return $item->kategori?->nama_kategori ?? 'Tanpa Kategori';
         });
-
         return view('inventoryControl.editLaporanPenjualanHarian', compact('laporanPenjualanHarian', 'tglEdit', 'menu', 'menuPerKategori'));
     }
 
@@ -386,22 +354,18 @@ class inventoryControlController extends Controller
             'jumlah_terjual' => ['required', 'array'],
             'jumlah_terjual.*' => ['nullable', 'integer', 'min:0'],
         ]);
-
         try {
             $tgl = Carbon::parse($validated['tgl_laporan_penjualan'])->format('Y-m-d');
             $idsMenu = $validated['id_menu'];
             $jumlahTerjual = $validated['jumlah_terjual'];
-
             DB::transaction(function () use ($id, $tgl, $idsMenu, $jumlahTerjual) {
                 $laporan = laporanPenjualanHarian::findOrFail($id);
                 $laporan->update([
                     'tgl_laporan_penjualan' => $tgl,
                 ]);
                 laporanPenjualanHarianDetail::where('id_laporan_penjualan', $laporan->id)->delete();
-
                 $now = now();
                 $rowsDetail = [];
-
                 foreach ($idsMenu as $index => $idMenu) {
                     $rowsDetail[] = [
                         'id_laporan_penjualan' => $laporan->id,
@@ -411,12 +375,10 @@ class inventoryControlController extends Controller
                         'updated_at' => $now,
                     ];
                 }
-
                 if (!empty($rowsDetail)) {
                     laporanPenjualanHarianDetail::insert($rowsDetail);
                 }
             });
-
             Alert::toast('Laporan Penjualan Harian Berhasil diperbarui!', 'success');
             return redirect()->route('inventoryControl.laporanPenjualanHarian');
         } catch (\Throwable $e) {
@@ -428,13 +390,11 @@ class inventoryControlController extends Controller
     public function hapusLaporanPenjualanHarianInventoryControl($id)
     {
         $laporanPenjualanHarian = laporanPenjualanHarian::findOrFail($id);
-
         try {
             DB::transaction(function () use ($laporanPenjualanHarian) {
                 laporanPenjualanHarianDetail::where('id_laporan_penjualan', $laporanPenjualanHarian->id)->delete();
                 $laporanPenjualanHarian->delete();
             });
-
             Alert::toast('Laporan Penjualan Harian Berhasil dihapus!', 'success');
             return redirect()->route('inventoryControl.laporanStokHarian');
         } catch (\Throwable $e) {
@@ -454,11 +414,9 @@ class inventoryControlController extends Controller
         $request->validate([
             'nama_kategori' => 'required|string|max:255',
         ]);
-
         kategoriMenu::create([
             'nama_kategori' => $request->nama_kategori,
         ]);
-
         Alert::toast('Kategori Menu Berhasil ditambahakan!','success');
         return redirect()->route('inventoryControl.pengaturanKategoriMenu');
     }
@@ -467,7 +425,6 @@ class inventoryControlController extends Controller
         $request->validate([
             'nama_kategori' => 'required|string|max:255',
         ]);
-
         $kategoriMenu = kategoriMenu::findOrFail($id);
         $kategoriMenu->update([
             'nama_kategori' => $request->nama_kategori,
@@ -499,12 +456,10 @@ class inventoryControlController extends Controller
             'nama_menu' => 'required|string|max:255',
             'id_kategori' => 'required|integer',
         ]);
-
         menu::create([
             'nama_menu' => $request->nama_menu,
             'id_kategori' => $request->id_kategori,
         ]);
-
         Alert::toast('Menu Berhasil ditambahakan!','success');
         return redirect()->route('inventoryControl.pengaturanMenu');
     }
@@ -525,31 +480,21 @@ class inventoryControlController extends Controller
             'qty' => ['required', 'array', 'min:1'],
             'qty.*' => ['required', 'numeric', 'gt:0', 'max:99999999.99'],
         ]);
-
         if (count($validated['id_inventori']) !== count($validated['qty'])) {
             Alert::toast('Jumlah data bahan baku dan qty tidak sesuai.', 'error');
             return redirect()->back()->withInput();
         }
-
         try {
             DB::transaction(function () use ($validated) {
                 $now = now();
-                $uomByInventori = DB::table('inventori')
-                    ->whereIn('id', $validated['id_inventori'])
-                    ->pluck('id_uom', 'id');
-
-                DB::table('detail_resep_menu')
-                    ->where('id_menu', $validated['id_menu'])
-                    ->delete();
-
+                $uomByInventori = DB::table('inventori')->whereIn('id', $validated['id_inventori'])->pluck('id_uom', 'id');
+                DB::table('detail_resep_menu')->where('id_menu', $validated['id_menu'])->delete();
                 $rows = [];
                 foreach ($validated['id_inventori'] as $index => $idInventori) {
                     $idUom = $uomByInventori[$idInventori] ?? null;
-
                     if (empty($idUom)) {
                         throw new \RuntimeException("Satuan (id_uom) untuk bahan baku ID {$idInventori} belum diatur di data inventori.");
                     }
-
                     $rows[] = [
                         'id_menu' => $validated['id_menu'],
                         'id_inventori' => $idInventori,
@@ -559,10 +504,8 @@ class inventoryControlController extends Controller
                         'updated_at' => $now,
                     ];
                 }
-
                 DB::table('detail_resep_menu')->insert($rows);
             });
-
             Alert::toast('Resep Menu Berhasil Diperbarui!', 'success');
             return redirect()->back();
         } catch (\Throwable $e) {
