@@ -396,7 +396,7 @@ class inventoryControlController extends Controller
                 $laporanPenjualanHarian->delete();
             });
             Alert::toast('Laporan Penjualan Harian Berhasil dihapus!', 'success');
-            return redirect()->route('inventoryControl.laporanStokHarian');
+            return redirect()->route('inventoryControl.laporanPenjualanHarian');
         } catch (\Throwable $e) {
             Alert::toast('Gagal menghapus laporan: ' . $e->getMessage(), 'error');
             return redirect()->back();
